@@ -1,0 +1,21 @@
+Category,Question,Option0,Option1,Option2,Option3,CorrectIndex
+Science,What planet is closest to the sun?,Earth,Mars,Venus,Mercury,3
+Science,What is the chemical symbol for gold?,Au,Ag,Gd,Go,0
+Science,What is the powerhouse of the cell?,Nucleus,Ribosome,Mitochondria,Chloroplast,2
+Science,At what temperature does water boil (in C)?,50,90,100,120,2
+History,In what year did World War II end?,1940,1945,1950,1955,1
+History,Who was the first President of the USA?,Abraham Lincoln,Thomas Jefferson,George Washington,John Adams,2
+History,What civilization built the pyramids?,Romans,Greeks,Egyptians,Mayans,2
+History,Which famous conqueror died in 323 BC?,Julius Caesar,Alexander the Great,Genghis Khan,Attila the Hun,1
+Geography,What is the capital of France?,London,Berlin,Madrid,Paris,3
+Geography,Which ocean is the largest?,Atlantic,Indian,Arctic,Pacific,3
+Geography,What is the longest river in the world?,Nile,Amazon,Yangtze,Mississippi,0
+Geography,Which continent is the Sahara Desert located on?,Asia,Africa,Australia,South America,1
+Entertainment,Who directed the movie Inception?,Steven Spielberg,Christopher Nolan,James Cameron,Quentin Tarantino,1
+Entertainment,What is the highest-grossing film of all time?,Avatar,Avengers: Endgame,Titanic,Star Wars: The Force Awakens,0
+Entertainment,Who wrote the Harry Potter series?,J.R.R. Tolkien,C.S. Lewis,J.K. Rowling,George R.R. Martin,2
+Entertainment,Which artist painted the Mona Lisa?,Vincent van Gogh,Pablo Picasso,Leonardo da Vinci,Claude Monet,2
+Sports,How many players are on a soccer team on the field?,9,10,11,12,2
+Sports,In which sport would you perform a slam dunk?,Baseball,Basketball,Tennis,Golf,1
+Sports,Which country won the first ever FIFA World Cup in 1930?,Brazil,Germany,Uruguay,Argentina,2
+Sports,How many holes are played in an average round of golf?,9,18,24,36,1

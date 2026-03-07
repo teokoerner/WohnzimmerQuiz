@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quizduell Spieler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #1e3799;
+            --secondary-bg: #4a69bd;
+            --accent: #fbc531;
+            --text-color: #ffffff;
+            --btn-blue: #38ada9;
+            --btn-blue-shadow: #079992;
+            --btn-correct: #2ecc71;
+            --btn-incorrect: #e74c3c;
+            --btn-category: #fa983a;
+            --btn-category-shadow: #e58e26;
+            --timer-green: #2ecc71;
+            --timer-orange: #f39c12;
+            --timer-red: #e74c3c;
+        }
+
+        body {
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Header */
+        .header {
+            width: 100%;
+            padding: 15px 20px;
+            background-color: rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        #round-info {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .score-box {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(0, 0, 0, 0.25);
+            padding: 6px 14px;
+            border-radius: 12px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* App container */
+        #app {
+            width: 100%;
+            max-width: 500px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Status box */
+        .status-box {
+            text-align: center;
+            padding: 15px;
+            background-color: var(--secondary-bg);
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .status-box.pulse {
+            animation: pulseFade 2s infinite;
+        }
+
+        @keyframes pulseFade {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Timer */
+        .timer-container {
+            width: 100%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 7px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--timer-green);
+            transition: width 1s linear, background-color 0.5s;
+        }
+
+        /* Dynamic Area */
+        #content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: #ffffff;
+            color: var(--primary-bg);
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #dcdde1;
+            transition: transform 0.1s, box-shadow 0.1s, background-color 0.3s;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #dcdde1;
+        }
+
+        /* Category Buttons */
+        .category-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .cat-btn {
+            background-color: var(--btn-category);
+            color: white;
+            box-shadow: 0 6px 0 var(--btn-category-shadow);
+            font-size: 1.2rem;
+            padding: 24px;
+        }
+
+        .cat-btn:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 var(--btn-category-shadow);
+        }
+
+        /* Question View */
+        .question-text-box {
+            background: white;
+            color: var(--primary-bg);
+            padding: 25px 20px;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            word-wrap: break-word;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            min-height: 90px;
+            font-size: 1rem;
+            padding: 10px;
+        }
+
+        /* Game Over Leaderboard */
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            background: var(--secondary-bg);
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .leaderboard-item.me {
+            background: var(--btn-category);
+            box-shadow: 0 4px 0 var(--btn-category-shadow);
+        }
+
+        /* Result Colors */
+        .btn.correct {
+            background-color: var(--btn-correct) !important;
+            color: white !important;
+            box-shadow: 0 0px 0 transparent !important;
+            transform: translateY(6px);
+        }
+
+        .btn.incorrect {
+            background-color: var(--btn-incorrect) !important;
+            color: white !important;
+            box-shadow: 0 0px 0 transparent !important;
+            transform: translateY(6px);
+        }
+
+        .btn.fade {
+            opacity: 0.5;
+            box-shadow: 0 0px 0 transparent !important;
+            transform: translateY(6px);
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="player-info">
+            <h1 id="player-title">Spieler</h1>
+            <div id="round-info">Runde 1/5 | Wartet</div>
+        </div>
+        <div id="score-display" class="score-box">0 Pkt</div>
+    </div>
+
+    <div id="app">
+        <div id="game-status" class="status-box pulse">Verbinde mit Server...</div>
+
+        <div id="timer-container" class="timer-container">
+            <div id="timer-bar" class="timer-bar"></div>
+        </div>
+
+        <div id="content-area"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const pathParts = window.location.pathname.split('/');
+        const playerId = parseInt(pathParts[pathParts.length - 1], 10);
+
+        document.getElementById('player-title').innerText = `Spieler ${playerId}`;
+
+        const statusEl = document.getElementById('game-status');
+        const contentEl = document.getElementById('content-area');
+        const timerContainer = document.getElementById('timer-container');
+        const timerBar = document.getElementById('timer-bar');
+        const scoreEl = document.getElementById('score-display');
+        const roundInfoEl = document.getElementById('round-info');
+
+        let mySelectedAnswer = null;
+        let myScore = 0;
+        let currentStatus = '';
+
+        socket.on('connect', () => {
+            statusEl.innerText = 'Verbunden! Warte auf Spiel...';
+            socket.emit('register_player', { playerId: playerId });
+        });
+
+        socket.on('disconnect', () => {
+            statusEl.innerText = 'Vom Server getrennt.';
+            statusEl.className = 'status-box';
+            contentEl.innerHTML = '';
+            timerContainer.style.display = 'none';
+        });
+
+        socket.on('state_update', (state) => {
+            currentStatus = state.status;
+
+            if (state.players[playerId]) {
+                const newScore = state.players[playerId].score;
+                if (newScore !== myScore) {
+                    myScore = newScore;
+                    scoreEl.innerText = `${myScore} Pkt`;
+                    scoreEl.style.transform = 'scale(1.2)';
+                    setTimeout(() => scoreEl.style.transform = 'none', 300);
+                }
+            }
+
+            if (state.status === 'WAITING_FOR_PLAYERS') {
+                statusEl.innerText = 'Warte auf alle Spieler...';
+                statusEl.className = 'status-box pulse';
+                contentEl.innerHTML = '';
+                roundInfoEl.innerText = 'Wartelobby';
+            } else if (state.status === 'GAME_OVER') {
+                roundInfoEl.innerText = 'Spiel beendet';
+                timerContainer.style.display = 'none';
+                statusEl.innerText = 'Turnier abgeschlossen!';
+                statusEl.className = 'status-box';
+                statusEl.style.backgroundColor = 'var(--accent)';
+                statusEl.style.color = '#333';
+
+                const sortedPlayers = Object.entries(state.players)
+                    .filter(([id, p]) => p.connected || p.score > 0)
+                    .map(([id, p]) => ({ id, score: p.score }))
+                    .sort((a, b) => b.score - a.score);
+
+                const myRank = sortedPlayers.findIndex(p => p.id == playerId) + 1;
+
+                let html = `<h2 style="text-align:center; margin-top:0;">Endplatzierung</h2>`;
+                html += `<p style="text-align:center; font-size:1.2rem; font-weight:bold; color:var(--accent);">Du bist auf Platz #${myRank}</p>`;
+
+                html += `<div style="display:flex; flex-direction:column; margin-top: 15px;">`;
+                sortedPlayers.forEach((p, idx) => {
+                    const isMe = p.id == playerId;
+                    html += `
+                        <div class="leaderboard-item ${isMe ? 'me' : ''}">
+                            <span>#${idx + 1} Spieler ${p.id}</span>
+                            <span>${p.score} Pkt</span>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                html += `<p style="text-align:center; margin-top:20px; font-size: 0.9rem; opacity:0.8;">Admin wird das Spiel bald neu starten.</p>`;
+                contentEl.innerHTML = html;
+
+            } else {
+                let rInfo = `Runde ${state.currentRound}/5 | `;
+                if (state.status === 'WAITING_FOR_CATEGORY') rInfo += 'Kategorieauswahl';
+                else rInfo += `F${state.currentQuestionInRound}/3`;
+                roundInfoEl.innerText = rInfo;
+
+                if (state.status === 'WAITING_FOR_CATEGORY') {
+                    timerContainer.style.display = 'none';
+                    if (state.activePlayerTurn === playerId) {
+                        statusEl.innerText = 'Du bist dran! Wähle eine Kategorie';
+                        statusEl.className = 'status-box';
+                        statusEl.style.backgroundColor = 'var(--btn-category)';
+                    } else {
+                        statusEl.innerText = `Warte auf Spieler ${state.activePlayerTurn}...`;
+                        statusEl.className = 'status-box pulse';
+                        contentEl.innerHTML = '';
+                    }
+                } else if (state.status === 'QUESTION_READY') {
+                    statusEl.innerText = 'Mach dich bereit!';
+                    statusEl.className = 'status-box pulse';
+                    contentEl.innerHTML = '';
+                }
+            }
+        });
+
+        socket.on('choose_category', (categories) => {
+            if (!categories || categories.length === 0) {
+                contentEl.innerHTML = '';
+                statusEl.innerText = 'Bitte setze Fragen zurück!';
+                statusEl.className = 'status-box pulse';
+                statusEl.style.backgroundColor = 'var(--timer-red)';
+                return;
+            }
+
+            contentEl.innerHTML = '<div class="category-container" id="cat-container"></div>';
+            const catContainer = document.getElementById('cat-container');
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'btn cat-btn';
+                btn.innerText = cat;
+                btn.onclick = () => {
+                    socket.emit('select_category', cat);
+                    // Disable all
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.disabled = true;
+                        if (b !== btn) b.style.opacity = '0.5';
+                    });
+                    statusEl.innerText = 'Kategorie bestätigt!';
+                    statusEl.style.backgroundColor = 'var(--secondary-bg)';
+                };
+                catContainer.appendChild(btn);
+            });
+        });
+
+        socket.on('show_question', (q) => {
+            mySelectedAnswer = null;
+            statusEl.innerText = 'Antworte schnell!';
+            statusEl.className = 'status-box';
+            statusEl.style.backgroundColor = 'var(--timer-orange)';
+
+            timerContainer.style.display = 'block';
+            timerBar.style.width = '100%';
+            timerBar.style.backgroundColor = 'var(--timer-green)';
+
+            let html = `<div class="question-text-box">${q.text}</div>`;
+            html += `<div class="options-grid">`;
+            q.options.forEach((opt, index) => {
+                html += `<button class="btn answer-btn" id="btn-${index}" onclick="submitAnswer(${index})">${opt}</button>`;
+            });
+            html += `</div>`;
+            contentEl.innerHTML = html;
+        });
+
+        window.submitAnswer = function (index) {
+            if (mySelectedAnswer !== null || currentStatus !== 'QUESTION_ACTIVE') return;
+            mySelectedAnswer = index;
+            socket.emit('submit_answer', index);
+
+            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === index) {
+                    btn.classList.add('selected');
+                    btn.style.transform = 'translateY(6px)';
+                    btn.style.boxShadow = '0 0px 0 transparent';
+                }
+            });
+            statusEl.innerText = 'Antwort eingeloggt. Warte...';
+            statusEl.style.backgroundColor = 'var(--secondary-bg)';
+        };
+
+        socket.on('timer_update', (data) => {
+            if (currentStatus === 'QUESTION_ACTIVE') {
+                const pct = (data.timeLeft / 20) * 100;
+                timerBar.style.width = `${pct}%`;
+
+                if (data.timeLeft <= 10 && data.timeLeft > 5) {
+                    timerBar.style.backgroundColor = 'var(--timer-orange)';
+                } else if (data.timeLeft <= 5) {
+                    timerBar.style.backgroundColor = 'var(--timer-red)';
+                }
+            }
+        });
+
+        socket.on('question_ended', (data) => {
+            statusEl.innerText = 'Runde beendet!';
+            statusEl.className = 'status-box';
+
+            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+                btn.disabled = true;
+
+                if (i === data.correctIndex) {
+                    btn.classList.add('correct');
+                } else if (i === mySelectedAnswer) {
+                    btn.classList.add('incorrect');
+                } else {
+                    btn.classList.add('fade');
+                }
+            });
+
+            setTimeout(() => {
+                if (currentStatus === 'SHOWING_RESULTS') {
+                    statusEl.innerText = 'Schau auf den Admin-Bildschirm';
+                    statusEl.className = 'status-box pulse';
+                }
+            }, 2500);
+        });
+    </script>
+</body>
+
+</html>
