@@ -39,6 +39,13 @@ function initDB() {
         );
     `);
 
+    // Add UNIQUE index so INSERT OR IGNORE can deduplicate on CSV reload
+    try {
+        db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_questions_unique ON questions (category, question);");
+    } catch (e) {
+        // Index may already exist
+    }
+
     // Migration: add column to existing databases
     try {
         db.exec("ALTER TABLE game_meta ADD COLUMN used_categories TEXT DEFAULT '';");
@@ -59,45 +66,43 @@ function initPlayers() {
     }
 }
 
-// Load CSV if questions table is empty
+// Load CSV — always runs on startup; uses INSERT OR IGNORE so new entries in the CSV
+// are picked up automatically without wiping or duplicating existing rows.
 function loadCSV(callback) {
-    const check = db.prepare('SELECT count(*) as count FROM questions').get();
-    if (check.count > 0) {
-        console.log('Database already populated with questions.');
-        return callback();
-    }
-
     const insert = db.prepare(`
-        INSERT INTO questions (category, question, option0, option1, option2, option3, correctIndex) 
+        INSERT OR IGNORE INTO questions (category, question, option0, option1, option2, option3, correctIndex) 
         VALUES (@Category, @Question, @Option0, @Option1, @Option2, @Option3, @CorrectIndex)
     `);
 
     const rows = [];
     fs.createReadStream(path.join(__dirname, 'questions.csv'))
-        .pipe(csv({ headers: false }))
+        .pipe(csv({ headers: false, quote: '\x00' }))
         .on('data', (data) => {
             const vals = Object.values(data);
-            if (!vals[0] || vals[0].toLowerCase().includes('category') || vals[0].toLowerCase().includes('question')) return; // skip headers
+            // Skip header row ("Kategorie") and empty rows
+            if (!vals[0] || vals[0].trim().toLowerCase() === 'kategorie' || vals[0].trim().toLowerCase() === 'category') return;
 
-            let category = "Allgemein";
-            let qText, right, w1, w2, w3;
+            let category, qText, right, w1, w2, w3;
 
             if (vals.length >= 6) {
-                // Contains Category: Category, Question, right, w1, w2, w3
-                category = vals[0];
-                qText = vals[1];
-                right = vals[2];
-                w1 = vals[3];
-                w2 = vals[4];
-                w3 = vals[5];
+                // Format: Category, Question, CorrectAnswer, Wrong1, Wrong2, Wrong3
+                category = vals[0].trim();
+                qText = vals[1].trim();
+                right = vals[2].trim();
+                w1 = vals[3].trim();
+                w2 = vals[4].trim();
+                w3 = vals[5].trim();
             } else {
-                // No Category: Question, right, w1, w2, w3
-                qText = vals[0];
-                right = vals[1];
-                w1 = vals[2];
-                w2 = vals[3];
-                w3 = vals[4];
+                // Format without category column
+                category = 'Allgemein';
+                qText = vals[0].trim();
+                right = vals[1].trim();
+                w1 = vals[2].trim();
+                w2 = vals[3].trim();
+                w3 = vals[4].trim();
             }
+
+            if (!qText) return; // skip truly empty rows
 
             rows.push({
                 Category: category,
@@ -110,6 +115,7 @@ function loadCSV(callback) {
             });
         })
         .on('end', () => {
+            const before = db.prepare('SELECT count(*) as count FROM questions').get().count;
             if (rows.length > 0) {
                 const insertMany = db.transaction((rowsData) => {
                     for (const row of rowsData) {
@@ -117,8 +123,10 @@ function loadCSV(callback) {
                     }
                 });
                 insertMany(rows);
-                console.log(`Loaded ${rows.length} questions into database.`);
             }
+            const after = db.prepare('SELECT count(*) as count FROM questions').get().count;
+            const added = after - before;
+            console.log(`CSV sync: ${rows.length} rows in CSV → ${after} total questions in DB (${added} newly added).`);
             callback();
         });
 }
@@ -126,33 +134,53 @@ function loadCSV(callback) {
 // --- Query Functions ---
 
 function getRandomCategories(num, usedCategoriesArray = [], activeCategoriesArray = []) {
-    // If we have categories to exclude, dynamically build the ? parameters
-    const usedParams = usedCategoriesArray.map(() => '?').join(',');
-    const activeParams = activeCategoriesArray.map(() => '?').join(',');
+    function runQuery(excludeUsed) {
+        let query = `
+            SELECT category FROM questions 
+            WHERE id NOT IN (SELECT question_id FROM asked_questions)
+        `;
+        const bindParams = [];
 
-    let query = `
-        SELECT category FROM questions 
-        WHERE id NOT IN (SELECT question_id FROM asked_questions)
-    `;
+        if (excludeUsed && usedCategoriesArray.length > 0) {
+            const usedParams = usedCategoriesArray.map(() => '?').join(',');
+            query += ` AND category NOT IN (${usedParams}) `;
+            bindParams.push(...usedCategoriesArray);
+        }
 
+        if (activeCategoriesArray.length > 0) {
+            const activeParams = activeCategoriesArray.map(() => '?').join(',');
+            query += ` AND category IN (${activeParams}) `;
+            bindParams.push(...activeCategoriesArray);
+        }
+
+        query += ` GROUP BY category HAVING COUNT(id) >= 3 ORDER BY RANDOM() LIMIT ? `;
+        bindParams.push(num);
+
+        return db.prepare(query).all(...bindParams).map(r => r.category);
+    }
+
+    console.log(`getRandomCategories(num=${num}, used=[${usedCategoriesArray}], active=[${activeCategoriesArray}])`);
+
+    // Always try with fresh-category preference first
+    const fresh = runQuery(true /* excludeUsed */);
+    if (fresh.length > 0) {
+        console.log(`  → found ${fresh.length} fresh categor${fresh.length === 1 ? 'y' : 'ies'}: [${fresh}]`);
+        return fresh;
+    }
+
+    // Only fall back to allowing repeats when there ARE used categories restricting us
     if (usedCategoriesArray.length > 0) {
-        query += ` AND category NOT IN (${usedParams}) `;
+        console.log('  → no fresh categories; allowing repeats from used categories.');
+        const withRepeats = runQuery(false /* don't excludeUsed */);
+        console.log(`  → fallback found ${withRepeats.length} categor${withRepeats.length === 1 ? 'y' : 'ies'}: [${withRepeats}]`);
+        return withRepeats;
     }
 
-    if (activeCategoriesArray.length > 0) {
-        query += ` AND category IN (${activeParams}) `;
-    }
-
-    query += `
-        GROUP BY category 
-        HAVING COUNT(id) >= 3 
-        ORDER BY RANDOM() LIMIT ?
-    `;
-
-    const bindParams = [...usedCategoriesArray, ...activeCategoriesArray, num];
-    const rows = db.prepare(query).all(...bindParams);
-    return rows.map(r => r.category);
+    // If usedCategories is empty and we still got 0 results, there's a real problem
+    console.log('  → WARNING: 0 categories found even with no restrictions. Check activeCategories filter and DB.');
+    return fresh; // empty array
 }
+
 
 function getQuestion(category) {
     const row = db.prepare(`
@@ -242,6 +270,11 @@ function loadRecoveryData() {
     return { meta, players };
 }
 
+function getAllCategories() {
+    const rows = db.prepare('SELECT DISTINCT category FROM questions ORDER BY category ASC').all();
+    return rows.map(r => r.category);
+}
+
 module.exports = {
     initDB,
     initPlayers,
@@ -249,6 +282,7 @@ module.exports = {
     getRandomCategories,
     getQuestion,
     getInventoryHealth,
+    getAllCategories,
     saveRoundEnd,
     updatePlayerScore,
     startNewGame,

@@ -60,6 +60,7 @@ function emitStateUpdate() {
         currentRound: gameState.currentRound,
         currentQuestionInRound: gameState.currentQuestionInRound,
         currentCategory: gameState.currentCategory,
+        currentCategories: gameState.currentCategories,
         players: gameState.players,
         timerTimeLeft: gameState.timerTimeLeft
     });
@@ -133,6 +134,7 @@ io.on('connection', (socket) => {
         console.log(`Admin registered with socket ${socket.id}`);
         emitStateUpdate();
         io.to(socket.id).emit('inventory_health', db.getInventoryHealth());
+        io.to(socket.id).emit('all_categories', db.getAllCategories());
     });
 
     // Game Flow Controls (Admin/System)

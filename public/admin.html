@@ -557,34 +557,11 @@
                 </div>
 
                 <h2>Kategorien verwalten</h2>
+                <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-top: -10px;">Deaktivierte Kategorien werden beim Zufallsziehen ausgeschlossen. Die Zahl zeigt verfügbare Fragen.</p>
                 <div class="setting-group">
                     <div class="setting-control">
-                        <div class="category-list">
-                            <!-- Mock Categories -->
-                            <div class="category-item">
-                                <label><input type="checkbox" checked> Geschichte</label>
-                                <span class="inventory-count"></span>
-                            </div>
-                            <div class="category-item">
-                                <label><input type="checkbox" checked> Geografie</label>
-                                <span class="inventory-count"></span>
-                            </div>
-                            <div class="category-item">
-                                <label><input type="checkbox" checked> Sport</label>
-                                <span class="inventory-count"></span>
-                            </div>
-                            <div class="category-item">
-                                <label><input type="checkbox" checked> Musik</label>
-                                <span class="inventory-count"></span>
-                            </div>
-                            <div class="category-item">
-                                <label><input type="checkbox" checked> Filme & Serien</label>
-                                <span class="inventory-count"></span>
-                            </div>
-                            <div class="category-item">
-                                <label><input type="checkbox" checked> Wissenschaft</label>
-                                <span class="inventory-count"></span>
-                            </div>
+                        <div class="category-list" id="category-list">
+                            <p style="color: rgba(255,255,255,0.5);">Verbinde mit Server...</p>
                         </div>
                     </div>
                 </div>
@@ -698,11 +675,57 @@
             switchTab('tab-live', document.querySelectorAll('.nav-tab')[0]);
         }
 
+        // --- Category Management ---
+        let allCategories = [];
+        let inventoryHealth = {}; // category -> available count
+
+        function renderCategoryList() {
+            const container = document.getElementById('category-list');
+            if (!container || allCategories.length === 0) return;
+
+            container.innerHTML = '';
+            allCategories.forEach(cat => {
+                const count = inventoryHealth[cat] !== undefined ? inventoryHealth[cat] : '?';
+                const id = 'cat-' + cat.replace(/[^a-zA-Z0-9]/g, '_');
+
+                // Build via DOM APIs so special chars like & in category names are never HTML-parsed
+                const item = document.createElement('div');
+                item.className = 'category-item';
+
+                const label = document.createElement('label');
+                label.htmlFor = id;
+
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.id = id;
+                input.checked = true;
+                input.dataset.category = cat; // Set directly — no HTML-entity mangling
+
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(' ' + cat));
+
+                const span = document.createElement('span');
+                span.className = 'inventory-count';
+                span.textContent = count;
+
+                item.appendChild(label);
+                item.appendChild(span);
+                container.appendChild(item);
+
+                input.addEventListener('change', onCategoryToggle);
+            });
+        }
+
+        function onCategoryToggle() {
+            const checked = Array.from(document.querySelectorAll('#category-list input[type=checkbox]'))
+                .filter(cb => cb.checked)
+                .map(cb => cb.dataset.category);
+            socket.emit('update_active_categories', checked);
+        }
+
         function resetQuestions() {
             if (confirm('Sind Sie sicher, dass Sie alle bereits gespielten Fragen zurücksetzen möchten?')) {
-                // Placeholder for future DB reset logic
-                socket.emit('reset_used_questions');
-                alert('Fragen in der Datenbank zurückgesetzt. (Simuliert)');
+                socket.emit('reset_db_questions');
             }
         }
 
@@ -844,6 +867,29 @@
         socket.on('timer_update', (data) => {
             timerEl.style.display = 'block';
             timerEl.innerText = data.timeLeft;
+        });
+
+        socket.on('all_categories', (categories) => {
+            allCategories = categories;
+            renderCategoryList();
+            // After rendering, sync active categories with server
+            onCategoryToggle();
+        });
+
+        socket.on('inventory_health', (healthData) => {
+            inventoryHealth = {};
+            healthData.forEach(row => { inventoryHealth[row.category] = row.available_count; });
+            // Update counts in existing list if already rendered
+            document.querySelectorAll('#category-list .category-item').forEach(item => {
+                const cb = item.querySelector('input');
+                if (cb) {
+                    const cat = cb.dataset.category;
+                    const span = item.querySelector('.inventory-count');
+                    if (span && inventoryHealth[cat] !== undefined) {
+                        span.innerText = inventoryHealth[cat];
+                    }
+                }
+            });
         });
 
     </script>

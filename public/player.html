@@ -32,8 +32,7 @@
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            height: 100vh;
+            height: 100dvh; /* dynamic viewport height — accounts for mobile browser chrome */
             overflow: hidden;
             user-select: none;
         }
@@ -83,21 +82,23 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 20px;
+            padding: 12px 16px;
             box-sizing: border-box;
+            min-height: 0; /* allow flex children to shrink */
         }
 
         /* Status box */
         .status-box {
             text-align: center;
-            padding: 15px;
+            padding: 10px 12px;
             background-color: var(--secondary-bg);
-            border-radius: 16px;
+            border-radius: 14px;
             font-weight: 600;
-            font-size: 1.1rem;
-            margin-bottom: 20px;
+            font-size: 1rem;
+            margin-bottom: 10px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
             transition: all 0.3s;
+            flex-shrink: 0;
         }
 
         .status-box.pulse {
@@ -121,12 +122,13 @@
         /* Timer */
         .timer-container {
             width: 100%;
-            height: 14px;
+            height: 10px;
             background: rgba(255, 255, 255, 0.2);
-            border-radius: 7px;
-            margin-bottom: 20px;
+            border-radius: 5px;
+            margin-bottom: 10px;
             overflow: hidden;
             display: none;
+            flex-shrink: 0;
         }
 
         .timer-bar {
@@ -142,6 +144,7 @@
             display: flex;
             flex-direction: column;
             width: 100%;
+            min-height: 0; /* critical — allows this flex child to shrink below content size */
         }
 
         /* Buttons */
@@ -193,28 +196,33 @@
         .question-text-box {
             background: white;
             color: var(--primary-bg);
-            padding: 25px 20px;
-            border-radius: 16px;
-            font-size: 1.3rem;
+            padding: 14px 16px;
+            border-radius: 14px;
+            font-size: 1.1rem;
             font-weight: 700;
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
             word-wrap: break-word;
+            flex-shrink: 1;
+            overflow: hidden;
         }
 
         .options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: auto;
-            margin-bottom: 20px;
+            grid-template-rows: 1fr 1fr; /* equal-height rows that fill available space */
+            gap: 10px;
+            flex: 1;             /* take all remaining vertical space */
+            min-height: 0;     /* allow shrinking */
+            margin-bottom: 6px;
         }
 
         .answer-btn {
-            min-height: 90px;
-            font-size: 1rem;
-            padding: 10px;
+            font-size: 0.95rem;
+            padding: 8px;
+            min-height: 0;   /* let the grid row dictate height */
+            height: 100%;    /* fill the grid cell */
         }
 
         /* Game Over Leaderboard */
@@ -298,6 +306,34 @@
         let mySelectedAnswer = null;
         let myScore = 0;
         let currentStatus = '';
+        let lastCategories = []; // cache in case state_update arrives before choose_category
+
+        function renderCategories(categories) {
+            if (!categories || categories.length === 0) {
+                contentEl.innerHTML = '';
+                statusEl.innerText = 'Bitte setze Fragen zurück!';
+                statusEl.className = 'status-box pulse';
+                statusEl.style.backgroundColor = 'var(--timer-red)';
+                return;
+            }
+            contentEl.innerHTML = '<div class="category-container" id="cat-container"></div>';
+            const catContainer = document.getElementById('cat-container');
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'btn cat-btn';
+                btn.innerText = cat;
+                btn.onclick = () => {
+                    socket.emit('select_category', cat);
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.disabled = true;
+                        if (b !== btn) b.style.opacity = '0.5';
+                    });
+                    statusEl.innerText = 'Kategorie bestätigt!';
+                    statusEl.style.backgroundColor = 'var(--secondary-bg)';
+                };
+                catContainer.appendChild(btn);
+            });
+        }
 
         socket.on('connect', () => {
             statusEl.innerText = 'Verbunden! Warte auf Spiel...';
@@ -373,6 +409,14 @@
                         statusEl.innerText = 'Du bist dran! Wähle eine Kategorie';
                         statusEl.className = 'status-box';
                         statusEl.style.backgroundColor = 'var(--btn-category)';
+                        // Always render from state — this is the authoritative source
+                        const cats = (state.currentCategories && state.currentCategories.length > 0)
+                            ? state.currentCategories : lastCategories;
+                        if (cats.length > 0 && !contentEl.querySelector('.cat-btn')) {
+                            renderCategories(cats);
+                        } else if (cats.length === 0) {
+                            renderCategories([]);
+                        }
                     } else {
                         statusEl.innerText = `Warte auf Spieler ${state.activePlayerTurn}...`;
                         statusEl.className = 'status-box pulse';
@@ -387,33 +431,8 @@
         });
 
         socket.on('choose_category', (categories) => {
-            if (!categories || categories.length === 0) {
-                contentEl.innerHTML = '';
-                statusEl.innerText = 'Bitte setze Fragen zurück!';
-                statusEl.className = 'status-box pulse';
-                statusEl.style.backgroundColor = 'var(--timer-red)';
-                return;
-            }
-
-            contentEl.innerHTML = '<div class="category-container" id="cat-container"></div>';
-            const catContainer = document.getElementById('cat-container');
-
-            categories.forEach(cat => {
-                const btn = document.createElement('button');
-                btn.className = 'btn cat-btn';
-                btn.innerText = cat;
-                btn.onclick = () => {
-                    socket.emit('select_category', cat);
-                    // Disable all
-                    document.querySelectorAll('.cat-btn').forEach(b => {
-                        b.disabled = true;
-                        if (b !== btn) b.style.opacity = '0.5';
-                    });
-                    statusEl.innerText = 'Kategorie bestätigt!';
-                    statusEl.style.backgroundColor = 'var(--secondary-bg)';
-                };
-                catContainer.appendChild(btn);
-            });
+            lastCategories = categories || [];
+            renderCategories(lastCategories);
         });
 
         socket.on('show_question', (q) => {
