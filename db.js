@@ -74,8 +74,41 @@ function loadCSV(callback) {
 
     const rows = [];
     fs.createReadStream(path.join(__dirname, 'questions.csv'))
-        .pipe(csv())
-        .on('data', (data) => rows.push(data))
+        .pipe(csv({ headers: false }))
+        .on('data', (data) => {
+            const vals = Object.values(data);
+            if (!vals[0] || vals[0].toLowerCase().includes('category') || vals[0].toLowerCase().includes('question')) return; // skip headers
+
+            let category = "Allgemein";
+            let qText, right, w1, w2, w3;
+
+            if (vals.length >= 6) {
+                // Contains Category: Category, Question, right, w1, w2, w3
+                category = vals[0];
+                qText = vals[1];
+                right = vals[2];
+                w1 = vals[3];
+                w2 = vals[4];
+                w3 = vals[5];
+            } else {
+                // No Category: Question, right, w1, w2, w3
+                qText = vals[0];
+                right = vals[1];
+                w1 = vals[2];
+                w2 = vals[3];
+                w3 = vals[4];
+            }
+
+            rows.push({
+                Category: category,
+                Question: qText,
+                Option0: right,
+                Option1: w1,
+                Option2: w2,
+                Option3: w3,
+                CorrectIndex: 0
+            });
+        })
         .on('end', () => {
             if (rows.length > 0) {
                 const insertMany = db.transaction((rowsData) => {

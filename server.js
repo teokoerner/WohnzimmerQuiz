@@ -80,11 +80,22 @@ function getRandomCategories(num) {
 function prepQuestion(category) {
     const q = db.getQuestion(category);
     if (q) {
+        let options = [q.option0, q.option1, q.option2, q.option3];
+        let correctText = options[0]; // Based on the new CSV structure, Option0 is always the right answer
+
+        // Shuffle options
+        for (let i = options.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [options[i], options[j]] = [options[j], options[i]];
+        }
+
+        let newCorrectIndex = options.indexOf(correctText);
+
         gameState.currentQuestion = {
             id: q.id,
             text: q.question,
-            options: [q.option0, q.option1, q.option2, q.option3],
-            correctIndex: parseInt(q.correctIndex, 10)
+            options: options,
+            correctIndex: newCorrectIndex
         };
         gameState.status = 'QUESTION_READY';
         gameState.currentQuestionInRound++;
