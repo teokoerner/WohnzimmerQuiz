@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WohnzimmerQuiz – Beitreten</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/theme-normal.css">
+    <link rel="stylesheet" href="/css/theme-christmas.css">
+    <style>
+        body {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 16px 36px;
+            position: relative;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            animation: popIn 0.4s var(--ease-spring);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4px 0 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--brand-badge-bg);
+            color: var(--brand-badge-color);
+            box-shadow: var(--brand-badge-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .hero-badge svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -0.3px;
+            line-height: 1.1;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.94rem;
+            max-width: 320px;
+            line-height: 1.4;
+        }
+
+        .card {
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: var(--surface-shadow);
+        }
+
+        .card label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 13px;
+            border: 2px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--input-text);
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
+        }
+
+        .name-input::placeholder {
+            color: rgba(15, 23, 42, 0.45);
+            font-weight: 500;
+        }
+
+        .name-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--input-focus-ring);
+        }
+
+        .slots-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent);
+            margin: 0 0 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slots-pill {
+            font-size: 0.74rem;
+            letter-spacing: 0.2px;
+            text-transform: none;
+            color: var(--text);
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--surface-border);
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .slot-btn {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 16px 12px;
+            background: linear-gradient(155deg, var(--success), var(--success-shadow));
+            color: #ffffff;
+            box-shadow: 0 5px 0 var(--success-shadow), 0 8px 18px rgba(0, 0, 0, 0.25);
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            text-align: center;
+        }
+
+        .slot-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .slot-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .slot-btn.occupied {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid var(--surface-border-strong);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.36);
+            color: var(--text);
+        }
+
+        .slot-num {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.88;
+            font-weight: 700;
+        }
+
+        .slot-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            word-break: break-word;
+            line-height: 1.22;
+        }
+
+        .slot-badge {
+            margin-top: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(0, 0, 0, 0.26);
+            letter-spacing: 0.3px;
+        }
+
+        .slot-btn.occupied .slot-badge {
+            background: var(--danger-bg);
+            color: #fecaca;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .footer-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hint {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .conn-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+        }
+
+        .conn-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .conn-dot.offline {
+            background: var(--danger);
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="theme-top-bar"></div>
+    <div class="theme-ambient"></div>
+    <div class="fairy-lights" id="fairy-lights"></div>
+    <div id="snow-layer"></div>
+
+    <div class="container">
+        <div class="hero">
+            <div class="hero-badge" data-theme-icon="brand"></div>
+            <h1 id="hero-title">WohnzimmerQuiz</h1>
+            <p>Gib deinen Namen ein und wähle einen freien Platz!</p>
+        </div>
+
+        <div class="card">
+            <label for="player-name-input">Dein Name oder Teamname</label>
+            <input type="text" id="player-name-input" class="name-input" maxlength="24"
+                placeholder="z. B. Oma, Papa, Team Quiz" autocomplete="off">
+        </div>
+
+        <div class="card">
+            <div class="slots-title">
+                <span>Spielplatz wählen</span>
+                <span id="slots-summary" class="slots-pill">0 / 4 belegt</span>
+            </div>
+            <div class="slots-grid" id="slots-grid">
+                <div style="grid-column: 1 / -1; text-align:center; opacity:0.72; padding: 16px;">
+                    Verbinde mit Spiel...
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-meta">
+            <div class="hint">Tipp: Ihr könnt auch als Teams zusammenspielen!</div>
+            <div class="conn-status">
+                <span id="conn-dot" class="conn-dot offline"></span>
+                <span id="conn-text">Verbinde...</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/theme-ui.js"></script>
+    <script>
+        ThemeUI.init({ snowCount: 22, lightCount: 14 });
+
+        const socket = io();
+        const nameInput = document.getElementById('player-name-input');
+        const slotsGrid = document.getElementById('slots-grid');
+        const slotsSummary = document.getElementById('slots-summary');
+        const heroTitle = document.getElementById('hero-title');
+        const connDot = document.getElementById('conn-dot');
+        const connText = document.getElementById('conn-text');
+
+        // Restore previously typed name from localStorage
+        const savedName = localStorage.getItem('quiz_player_name');
+        if (savedName) {
+            nameInput.value = savedName;
+        }
+        nameInput.addEventListener('input', () => {
+            localStorage.setItem('quiz_player_name', nameInput.value.trim());
+        });
+
+        socket.on('connect', () => {
+            connDot.classList.remove('offline');
+            connText.textContent = 'Verbunden mit dem Quiz-Server';
+            socket.emit('register_display');
+        });
+
+        socket.on('disconnect', () => {
+            connDot.classList.add('offline');
+            connText.textContent = 'Verbindung getrennt – versuche erneut...';
+        });
+
+        function joinSlot(slotId, playerInfo) {
+            const enteredName = nameInput.value.trim();
+
+            if (playerInfo.connected) {
+                const currentLabel = playerInfo.name || `Spieler ${slotId}`;
+                const confirmed = confirm(
+                    `Platz ${slotId} (${currentLabel}) ist bereits verbunden. Trotzdem übernehmen?`
+                );
+                if (!confirmed) return;
+            }
+
+            if (enteredName.length > 0) {
+                localStorage.setItem('quiz_player_name', enteredName);
+                window.location.href = `/player/${slotId}?name=${encodeURIComponent(enteredName)}`;
+            } else {
+                window.location.href = `/player/${slotId}`;
+            }
+        }
+
+        socket.on('state_update', (state) => {
+            const activeTheme = ThemeUI.resolveFromSettings(state.settings);
+            ThemeUI.apply(activeTheme);
+            heroTitle.textContent = 'WohnzimmerQuiz';
+
+            const count = state.numberOfPlayers || 4;
+            let connectedCount = 0;
+            slotsGrid.innerHTML = '';
+
+            for (let i = 1; i <= count; i++) {
+                const p = (state.players && state.players[i]) || {
+                    connected: false,
+                    score: 0,
+                    name: `Spieler ${i}`
+                };
+                if (p.connected) connectedCount++;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-btn' + (p.connected ? ' occupied' : '');
+
+                const numEl = document.createElement('span');
+                numEl.className = 'slot-num';
+                numEl.textContent = `Platz ${i}`;
+
+                const nameEl = document.createElement('span');
+                nameEl.className = 'slot-name';
+                nameEl.textContent = p.name || `Spieler ${i}`;
+
+                const badgeEl = document.createElement('span');
+                badgeEl.className = 'slot-badge';
+                badgeEl.textContent = p.connected ? 'Belegt' : 'Frei';
+
+                btn.appendChild(numEl);
+                btn.appendChild(nameEl);
+                btn.appendChild(badgeEl);
+
+                btn.addEventListener('click', () => joinSlot(i, p));
+                slotsGrid.appendChild(btn);
+            }
+
+            slotsSummary.textContent = `${connectedCount} / ${count} belegt`;
+        });
+    </script>
+</body>
+
+</html>

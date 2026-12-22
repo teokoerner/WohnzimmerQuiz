@@ -1,0 +1,183 @@
+/* ==========================================================================
+   WohnzimmerQuiz — Christmas Holiday Theme
+   Rich alpine pine & velvet emerald palette with warm candlelight gold,
+   cranberry accents, twinkling fairy lights, and gentle snowfall.
+   Active whenever <body> has class "christmas-theme".
+   ========================================================================== */
+
+body.christmas-theme {
+    --theme-name: 'christmas';
+
+    /* Backgrounds */
+    --bg-1: #09241b;
+    --bg-2: #123e2f;
+    --bg-3: #05140f;
+    --bg-gradient:
+        radial-gradient(ellipse 75% 50% at 18% 8%, rgba(245, 197, 66, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 48% at 86% 92%, rgba(225, 70, 88, 0.16), transparent 60%),
+        linear-gradient(155deg, #134031 0%, #09241b 52%, #05140f 100%);
+
+    /* Surfaces */
+    --surface-bg: rgba(11, 42, 32, 0.72);
+    --surface-bg-elevated: rgba(16, 56, 43, 0.86);
+    --surface-border: rgba(245, 197, 66, 0.22);
+    --surface-border-strong: rgba(245, 197, 66, 0.45);
+    --surface-shadow: 0 16px 40px rgba(2, 12, 8, 0.5), inset 0 1px 0 rgba(255, 228, 150, 0.12);
+
+    /* Chrome & Top accent */
+    --nav-bg: rgba(7, 27, 20, 0.9);
+    --nav-active: rgba(245, 197, 66, 0.15);
+    --top-accent-line: linear-gradient(90deg, #e14658, #f5c542, #2ecc71, #f5c542, #e14658);
+    --top-accent-glow: 0 0 20px rgba(245, 197, 66, 0.55);
+
+    /* Text */
+    --text: #fbfaf5;
+    --text-strong: #ffffff;
+    --muted: rgba(232, 238, 228, 0.78);
+    --text-on-accent: #1c1604;
+    --text-on-light: #102a20;
+
+    /* Accents & Semantic */
+    --accent: #f5c542;
+    --accent-soft: rgba(245, 197, 66, 0.22);
+    --accent-shadow: #a37809;
+    --accent-2: #e14658;
+    --brand-secondary: #34d399;
+    --brand-secondary-shadow: #059669;
+
+    --success: #2ecc71;
+    --success-shadow: #1b8a49;
+    --success-bg: rgba(46, 204, 113, 0.18);
+
+    --danger: #e14658;
+    --danger-shadow: #9f2232;
+    --danger-bg: rgba(225, 70, 88, 0.2);
+
+    --warn: #f59e0b;
+    --warn-shadow: #a36205;
+    --warn-bg: rgba(245, 158, 11, 0.18);
+
+    --tie: #c084fc;
+    --tie-shadow: #7e22ce;
+    --tie-bg: rgba(192, 132, 252, 0.2);
+
+    --category: #c93b4b;
+    --category-grad: linear-gradient(145deg, #d94657, #a82433);
+    --category-shadow: #6f121d;
+
+    --final-grad: linear-gradient(95deg, #c93b4b, #d49b0a);
+    --tie-grad: linear-gradient(95deg, #7e22ce, #c93b4b);
+
+    /* Question card */
+    --question-card-bg: linear-gradient(180deg, #fffdf7 0%, #f5efe0 100%);
+    --question-card-border: rgba(245, 197, 66, 0.65);
+    --question-card-text: #102a20;
+
+    /* Answer tile gradients (TV view — festive jewel tones) */
+    --tile-0: linear-gradient(145deg, #1b6d68, #124c48);
+    --tile-1: linear-gradient(145deg, #c93b4b, #992230);
+    --tile-2: linear-gradient(145deg, #1f7a4c, #155936);
+    --tile-3: linear-gradient(145deg, #7c3b68, #572647);
+    --tile-correct: linear-gradient(145deg, #27ae60, #1b7d44);
+
+    /* Input fields */
+    --input-bg: #fffdf7;
+    --input-border: rgba(245, 197, 66, 0.45);
+    --input-text: #102a20;
+    --input-focus-ring: rgba(245, 197, 66, 0.32);
+
+    /* Player view button defaults */
+    --player-btn-bg: linear-gradient(180deg, #fffdf7, #f5edd9);
+    --player-btn-shadow: #cbbd98;
+    --player-btn-text: #102a20;
+
+    /* Tables */
+    --table-header-bg: rgba(5, 22, 16, 0.6);
+    --table-row-hover: rgba(245, 197, 66, 0.08);
+    --table-border: rgba(245, 197, 66, 0.12);
+    --tag-turn-bg: rgba(245, 197, 66, 0.22);
+    --tag-turn-text: #fde68a;
+
+    /* Badge styling */
+    --brand-badge-bg: linear-gradient(135deg, #d94657, #992230);
+    --brand-badge-color: #fde68a;
+    --brand-badge-shadow: 0 6px 20px rgba(225, 70, 88, 0.4);
+
+    /* Status box */
+    --status-box-bg: rgba(18, 72, 54, 0.78);
+}
+
+/* Activate snowfall & fairy lights only in Christmas mode */
+body.christmas-theme #snow-layer {
+    display: block;
+}
+
+body.christmas-theme .fairy-lights {
+    display: flex;
+}
+
+/* Warm candlelight glow orbs in Christmas mode */
+body.christmas-theme .theme-ambient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 14% 22%, rgba(255, 228, 150, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 32% 68%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(2px 2px at 58% 18%, rgba(255, 228, 150, 0.38), transparent),
+        radial-gradient(1.5px 1.5px at 78% 42%, rgba(255, 255, 255, 0.3), transparent),
+        radial-gradient(2px 2px at 88% 76%, rgba(255, 228, 150, 0.35), transparent);
+    background-size: 420px 420px;
+}
+
+body.christmas-theme .theme-ambient::after {
+    content: '';
+    position: absolute;
+    width: 44vmax;
+    height: 44vmax;
+    border-radius: 50%;
+    top: -16vmax;
+    left: -10vmax;
+    background: radial-gradient(circle, rgba(245, 197, 66, 0.14), transparent 68%);
+    animation: floatSlow 16s ease-in-out infinite;
+}
+
+/* Fairy bulb colors */
+body.christmas-theme .fairy-bulb:nth-child(4n+1) {
+    background: #f5c542;
+    box-shadow: 0 0 10px #f5c542;
+    animation-delay: 0s;
+}
+body.christmas-theme .fairy-bulb:nth-child(4n+2) {
+    background: #e14658;
+    box-shadow: 0 0 10px #e14658;
+    animation-delay: 0.7s;
+}
+body.christmas-theme .fairy-bulb:nth-child(4n+3) {
+    background: #2ecc71;
+    box-shadow: 0 0 10px #2ecc71;
+    animation-delay: 1.4s;
+}
+body.christmas-theme .fairy-bulb:nth-child(4n+4) {
+    background: #fff3c4;
+    box-shadow: 0 0 10px #fff3c4;
+    animation-delay: 2.1s;
+}
+
+/* Subtle gold ornament accent on festive surface cards */
+body.christmas-theme .qr-panel,
+body.christmas-theme .ready-card,
+body.christmas-theme .tie-stage {
+    border-color: rgba(245, 197, 66, 0.42);
+    box-shadow: 0 22px 54px rgba(2, 12, 8, 0.55), 0 0 0 1px rgba(245, 197, 66, 0.14) inset;
+}
+
+/* Festive button accent in player & join views */
+body.christmas-theme .cat-btn {
+    border: 1px solid rgba(255, 228, 150, 0.35);
+}
+
+body.christmas-theme .slot-btn:not(.occupied) {
+    background: linear-gradient(155deg, #27ae60, #1e874b);
+    box-shadow: 0 5px 0 #145a32;
+}

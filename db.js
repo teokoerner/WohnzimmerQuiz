@@ -5,6 +5,7 @@ const path = require('path');
 
 const dbPath = process.env.NODE_ENV === 'test' ? ':memory:' : path.join(__dirname, 'quiz.db');
 const db = new Database(dbPath);
+const MAX_PLAYERS = 8;
 
 // Initialize Database Schema
 function initDB() {
@@ -35,7 +36,9 @@ function initDB() {
             current_question_in_round INTEGER,
             number_of_players INTEGER,
             status TEXT,
-            used_categories TEXT DEFAULT ''
+            used_categories TEXT DEFAULT '',
+            settings_json TEXT DEFAULT '',
+            active_categories TEXT DEFAULT '[]'
         );
     `);
 
@@ -46,24 +49,54 @@ function initDB() {
         // Index may already exist
     }
 
-    // Migration: add column to existing databases
+    // Migration: add columns to existing databases
     try {
         db.exec("ALTER TABLE game_meta ADD COLUMN used_categories TEXT DEFAULT '';");
     } catch (e) {
         // Column likely already exists
     }
+    try {
+        db.exec("ALTER TABLE game_meta ADD COLUMN settings_json TEXT DEFAULT '';");
+    } catch (e) {
+        // Column likely already exists
+    }
+    try {
+        db.exec("ALTER TABLE game_meta ADD COLUMN active_categories TEXT DEFAULT '[]';");
+    } catch (e) {
+        // Column likely already exists
+    }
+    try {
+        db.exec("ALTER TABLE players ADD COLUMN name TEXT;");
+    } catch (e) {
+        // Column likely already exists
+    }
+    try {
+        db.exec("ALTER TABLE players ADD COLUMN wins INTEGER DEFAULT 0;");
+    } catch (e) {
+        // Column likely already exists
+    }
+    try {
+        db.exec("ALTER TABLE players ADD COLUMN total_points INTEGER DEFAULT 0;");
+    } catch (e) {
+        // Column likely already exists
+    }
 }
 
-// Ensure pre-populated players row 1-4 exist
+// Ensure pre-populated players rows 1-MAX_PLAYERS exist and backfill legacy NULLs
 function initPlayers() {
-    const check = db.prepare('SELECT count(*) as count FROM players').get();
-    if (check.count === 0) {
-        const stmt = db.prepare('INSERT INTO players (id, score) VALUES (?, 0)');
-        const insertMany = db.transaction(() => {
-            for (let i = 1; i <= 4; i++) stmt.run(i);
-        });
-        insertMany();
-    }
+    const stmt = db.prepare('INSERT OR IGNORE INTO players (id, score, name, wins, total_points) VALUES (?, 0, ?, 0, 0)');
+    const backfillNames = db.prepare("UPDATE players SET name = 'Spieler ' || id WHERE name IS NULL OR TRIM(name) = ''");
+    const backfillWins = db.prepare('UPDATE players SET wins = 0 WHERE wins IS NULL');
+    const backfillTotal = db.prepare('UPDATE players SET total_points = 0 WHERE total_points IS NULL');
+    const insertMany = db.transaction(() => {
+        for (let i = 1; i <= MAX_PLAYERS; i++) {
+            stmt.run(i, `Spieler ${i}`);
+        }
+        backfillNames.run();
+        backfillWins.run();
+        backfillTotal.run();
+    });
+    insertMany();
 }
 
 // Load CSV — always runs on startup; uses INSERT OR IGNORE so new entries in the CSV
@@ -192,6 +225,50 @@ function getQuestion(category) {
     return row;
 }
 
+function getRandomQuestion(activeCategoriesArray = []) {
+    if (activeCategoriesArray && activeCategoriesArray.length > 0) {
+        const placeholders = activeCategoriesArray.map(() => '?').join(',');
+        const filtered = db.prepare(`
+            SELECT * FROM questions
+            WHERE id NOT IN (SELECT question_id FROM asked_questions)
+            AND category IN (${placeholders})
+            ORDER BY RANDOM() LIMIT 1
+        `).get(...activeCategoriesArray);
+        if (filtered) return filtered;
+    }
+
+    return db.prepare(`
+        SELECT * FROM questions
+        WHERE id NOT IN (SELECT question_id FROM asked_questions)
+        ORDER BY RANDOM() LIMIT 1
+    `).get();
+}
+
+function markQuestionAsked(questionId) {
+    if (!questionId) return;
+    db.prepare('INSERT INTO asked_questions (question_id) VALUES (?)').run(questionId);
+}
+
+function addCustomQuestion({ category, question, correct, wrong1, wrong2, wrong3 }) {
+    const cleanCategory = String(category || '').trim();
+    const cleanQuestion = String(question || '').trim();
+    const cleanCorrect = String(correct || '').trim();
+    const cleanWrong1 = String(wrong1 || '').trim();
+    const cleanWrong2 = String(wrong2 || '').trim();
+    const cleanWrong3 = String(wrong3 || '').trim();
+
+    if (!cleanCategory || !cleanQuestion || !cleanCorrect || !cleanWrong1 || !cleanWrong2 || !cleanWrong3) {
+        return { inserted: false, error: 'Bitte alle Felder ausfüllen.' };
+    }
+
+    const info = db.prepare(`
+        INSERT OR IGNORE INTO questions (category, question, option0, option1, option2, option3, correctIndex)
+        VALUES (?, ?, ?, ?, ?, ?, 0)
+    `).run(cleanCategory, cleanQuestion, cleanCorrect, cleanWrong1, cleanWrong2, cleanWrong3);
+
+    return { inserted: info.changes > 0, id: info.lastInsertRowid };
+}
+
 function getInventoryHealth() {
     const rows = db.prepare(`
         SELECT category, COUNT(id) as available_count 
@@ -205,10 +282,15 @@ function getInventoryHealth() {
 // --- Transaction / Recovery Functions ---
 
 const saveRoundEndTx = db.transaction((playersScoreUpdates, askedQuestionId, meta) => {
-    // 1. Update Scores
+    // 1. Update Scores (and total_points when supplied)
     const updateScore = db.prepare('UPDATE players SET score = ? WHERE id = ?');
+    const updateScoreAndTotal = db.prepare('UPDATE players SET score = ?, total_points = ? WHERE id = ?');
     for (const p of playersScoreUpdates) {
-        updateScore.run(p.score, p.id);
+        if (p.totalPoints !== undefined) {
+            updateScoreAndTotal.run(p.score, p.totalPoints, p.id);
+        } else {
+            updateScore.run(p.score, p.id);
+        }
     }
 
     // 2. Mark question as asked
@@ -218,8 +300,8 @@ const saveRoundEndTx = db.transaction((playersScoreUpdates, askedQuestionId, met
 
     // 3. Update game_meta
     db.prepare(`
-        INSERT OR REPLACE INTO game_meta (id, current_round, active_player_turn, current_category, current_question_in_round, number_of_players, status, used_categories) 
-        VALUES (1, @round, @turn, @category, @questionInRound, @numPlayers, @status, @usedCategories)
+        INSERT OR REPLACE INTO game_meta (id, current_round, active_player_turn, current_category, current_question_in_round, number_of_players, status, used_categories, settings_json, active_categories) 
+        VALUES (1, @round, @turn, @category, @questionInRound, @numPlayers, @status, @usedCategories, @settingsJson, @activeCategories)
     `).run({
         round: meta.currentRound,
         turn: meta.activePlayerTurn,
@@ -227,9 +309,28 @@ const saveRoundEndTx = db.transaction((playersScoreUpdates, askedQuestionId, met
         questionInRound: meta.currentQuestionInRound,
         numPlayers: meta.numberOfPlayers,
         status: meta.status,
-        usedCategories: JSON.stringify(meta.usedCategories || [])
+        usedCategories: JSON.stringify(meta.usedCategories || []),
+        settingsJson: meta.settings ? JSON.stringify(meta.settings) : '',
+        activeCategories: JSON.stringify(meta.activeCategories || [])
     });
 });
+
+function saveSettings(settings) {
+    ensureMetaRowExists();
+    db.prepare('UPDATE game_meta SET settings_json = ? WHERE id = 1').run(JSON.stringify(settings || {}));
+}
+
+function saveActiveCategories(activeCategories) {
+    ensureMetaRowExists();
+    db.prepare('UPDATE game_meta SET active_categories = ? WHERE id = 1').run(JSON.stringify(Array.isArray(activeCategories) ? activeCategories : []));
+}
+
+function ensureMetaRowExists() {
+    db.prepare(`
+        INSERT OR IGNORE INTO game_meta (id, current_round, active_player_turn, current_category, current_question_in_round, number_of_players, status, used_categories, settings_json, active_categories)
+        VALUES (1, 1, 1, NULL, 0, 4, 'WAITING_FOR_PLAYERS', '[]', '', '[]')
+    `).run();
+}
 
 function saveRoundEnd(playersScoreUpdates, askedQuestionId, meta) {
     saveRoundEndTx(playersScoreUpdates, askedQuestionId, meta);
@@ -239,26 +340,66 @@ function updatePlayerScore(playerId, newScore) {
     db.prepare('UPDATE players SET score = ? WHERE id = ?').run(newScore, playerId);
 }
 
-function startNewGame(numPlayers) {
-    // Soft Reset: Keep asked_questions, but clear scores and reset meta
+function updatePlayerTotalPoints(playerId, newTotalPoints) {
+    db.prepare('UPDATE players SET total_points = ? WHERE id = ?').run(newTotalPoints, playerId);
+}
+
+function updatePlayerName(playerId, name) {
+    db.prepare('UPDATE players SET name = ? WHERE id = ?').run(name, playerId);
+}
+
+function incrementPlayerWins(playerIds) {
+    if (!Array.isArray(playerIds) || playerIds.length === 0) return;
+    const stmt = db.prepare('UPDATE players SET wins = COALESCE(wins, 0) + 1 WHERE id = ?');
+    const tx = db.transaction((ids) => {
+        for (const id of ids) {
+            stmt.run(id);
+        }
+    });
+    tx(playerIds);
+}
+
+function softResetSession(numPlayers) {
+    // Soft Reset: end current game session & reset scores, KEEP asked_questions, names, wins, settings, and active_categories
     const tx = db.transaction(() => {
+        ensureMetaRowExists();
         db.prepare('UPDATE players SET score = 0').run();
         db.prepare(`
-            INSERT OR REPLACE INTO game_meta (id, current_round, active_player_turn, current_category, current_question_in_round, number_of_players, status, used_categories) 
-            VALUES (1, 1, 1, NULL, 0, ?, 'WAITING_FOR_PLAYERS', '[]')
+            UPDATE game_meta
+            SET current_round = 1, active_player_turn = 1, current_category = NULL, current_question_in_round = 0, number_of_players = ?, status = 'WAITING_FOR_PLAYERS', used_categories = '[]'
+            WHERE id = 1
         `).run(numPlayers);
     });
     tx();
 }
 
-function resetProgress(numPlayers) {
-    // Hard Reset: Delete all asked_questions, then run Soft Reset logic
+function hardResetAll(numPlayers) {
+    // Hard Reset: clear asked_questions, reset all player scores/wins/total_points/names, and reset game_meta
     const tx = db.transaction(() => {
+        db.prepare('DELETE FROM asked_questions').run();
+        db.prepare("UPDATE players SET score = 0, wins = 0, total_points = 0, name = 'Spieler ' || id").run();
+        db.prepare(`
+            INSERT OR REPLACE INTO game_meta (id, current_round, active_player_turn, current_category, current_question_in_round, number_of_players, status, used_categories, settings_json, active_categories) 
+            VALUES (1, 1, 1, NULL, 0, ?, 'WAITING_FOR_PLAYERS', '[]', '', '[]')
+        `).run(numPlayers);
+    });
+    tx();
+}
+
+function startNewGame(numPlayers) {
+    softResetSession(numPlayers);
+}
+
+function resetProgress(numPlayers) {
+    // Reset asked_questions and scores (legacy helper; keeps names/wins unless hardResetAll is called)
+    const tx = db.transaction(() => {
+        ensureMetaRowExists();
         db.prepare('DELETE FROM asked_questions').run();
         db.prepare('UPDATE players SET score = 0').run();
         db.prepare(`
-            INSERT OR REPLACE INTO game_meta (id, current_round, active_player_turn, current_category, current_question_in_round, number_of_players, status, used_categories) 
-            VALUES (1, 1, 1, NULL, 0, ?, 'WAITING_FOR_PLAYERS', '[]')
+            UPDATE game_meta
+            SET current_round = 1, active_player_turn = 1, current_category = NULL, current_question_in_round = 0, number_of_players = ?, status = 'WAITING_FOR_PLAYERS', used_categories = '[]'
+            WHERE id = 1
         `).run(numPlayers);
     });
     tx();
@@ -266,7 +407,7 @@ function resetProgress(numPlayers) {
 
 function loadRecoveryData() {
     const meta = db.prepare('SELECT * FROM game_meta WHERE id = 1').get();
-    const players = db.prepare('SELECT id, score FROM players').all();
+    const players = db.prepare('SELECT id, score, name, COALESCE(wins, 0) as wins, COALESCE(total_points, 0) as total_points FROM players').all();
     return { meta, players };
 }
 
@@ -276,15 +417,26 @@ function getAllCategories() {
 }
 
 module.exports = {
+    MAX_PLAYERS,
     initDB,
     initPlayers,
     loadCSV,
     getRandomCategories,
     getQuestion,
+    getRandomQuestion,
+    markQuestionAsked,
+    addCustomQuestion,
     getInventoryHealth,
     getAllCategories,
     saveRoundEnd,
+    saveSettings,
+    saveActiveCategories,
     updatePlayerScore,
+    updatePlayerTotalPoints,
+    updatePlayerName,
+    incrementPlayerWins,
+    softResetSession,
+    hardResetAll,
     startNewGame,
     resetProgress,
     loadRecoveryData,

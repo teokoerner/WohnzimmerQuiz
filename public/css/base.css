@@ -1,0 +1,237 @@
+/* ==========================================================================
+   WohnzimmerQuiz — Shared Base Design System
+   Structural tokens, resets, animations, and theme-agnostic UI primitives.
+   Theme colors, icons, ambient effects, and surface treatments live in:
+     - theme-normal.css
+     - theme-christmas.css
+   ========================================================================== */
+
+:root {
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Spacing & radii */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+
+    /* Motion */
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --t-fast: 150ms ease;
+    --t-med: 260ms var(--ease-spring);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: var(--text);
+    background: var(--bg-gradient);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background 0.45s ease, color 0.3s ease;
+}
+
+/* Ambient theme layer (spotlights in normal mode, snow + warm glow in Christmas mode) */
+.theme-ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* Crisp SVG icon helper */
+.brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4em;
+    height: 1.4em;
+    flex-shrink: 0;
+}
+
+.brand-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.ui-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.18em;
+    flex-shrink: 0;
+}
+
+.ui-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Decorative fairy-light / studio accent strip at top of viewport */
+.theme-top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 100;
+    pointer-events: none;
+    background: var(--top-accent-line);
+    box-shadow: var(--top-accent-glow);
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Snow layer (hidden in normal mode, visible in christmas-theme) */
+#snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    display: none;
+}
+
+.snowflake {
+    position: absolute;
+    top: -16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+    animation: snowfall linear infinite;
+}
+
+.snowflake.star {
+    background: transparent;
+    box-shadow: none;
+    color: rgba(255, 240, 195, 0.8);
+    font-size: 12px;
+    line-height: 1;
+    text-shadow: 0 0 6px rgba(245, 197, 66, 0.65);
+}
+
+/* Festive fairy lights strip (hidden in normal mode, shown in christmas-theme) */
+.fairy-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    display: none;
+    justify-content: space-around;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 30;
+    overflow: hidden;
+}
+
+.fairy-bulb {
+    width: 7px;
+    height: 10px;
+    border-radius: 50% 50% 60% 60%;
+    margin-top: 2px;
+    opacity: 0.9;
+    animation: bulbTwinkle 2.6s ease-in-out infinite alternate;
+}
+
+/* Glass surface utility */
+.surface-card {
+    background: var(--surface-bg);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--surface-shadow);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--surface-border);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-soft);
+}
+
+/* Focus rings */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Keyframes */
+@keyframes snowfall {
+    0% {
+        transform: translateY(-16px) translateX(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(50vh) translateX(22px) rotate(180deg);
+    }
+    100% {
+        transform: translateY(106vh) translateX(-14px) rotate(360deg);
+    }
+}
+
+@keyframes bulbTwinkle {
+    0% {
+        opacity: 0.45;
+        transform: scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes pulseFade {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.72; }
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -18px) scale(1.05); }
+}
+
+@keyframes riseUp {
+    from { transform: scaleY(0.12); opacity: 0.3; }
+    to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.94); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

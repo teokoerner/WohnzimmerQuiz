@@ -5,152 +5,261 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz Admin-Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/theme-normal.css">
+    <link rel="stylesheet" href="/css/theme-christmas.css">
     <style>
-        :root {
-            --bg-color: #192a56;
-            --panel-bg: #273c75;
-            --text-color: #f5f6fa;
-            --accent: #fbc531;
-            --success: #4cd137;
-            --danger: #e84118;
-            --btn-blue: #00a8ff;
-            --btn-blue-shadow: #0097e6;
-            --table-header: rgba(0, 0, 0, 0.2);
-            --table-row: rgba(255, 255, 255, 0.05);
-            --table-row-hover: rgba(255, 255, 255, 0.1);
-            --nav-bg: #1e3799;
-            --nav-active: #273c75;
+        /* Theme-mapped legacy variable aliases */
+        :root,
+        body.christmas-theme {
+            --bg-color: var(--bg-1);
+            --panel-bg: var(--surface-bg);
+            --text-color: var(--text);
+            --btn-blue: var(--brand-secondary);
+            --btn-blue-shadow: var(--brand-secondary-shadow);
+            --table-header: var(--table-header-bg);
         }
 
         body {
-            font-family: 'Poppins', system-ui, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-color);
-            color: var(--text-color);
             display: flex;
             flex-direction: column;
             height: 100vh;
+            overflow: hidden;
+            position: relative;
         }
 
         /* Navigation Bar */
         .navbar {
-            background-color: var(--nav-bg);
-            padding: 0 30px;
+            position: relative;
+            z-index: 10;
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 0 24px;
             display: flex;
             align-items: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            z-index: 10;
+            justify-content: space-between;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 0;
+        }
+
+        .brand-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: var(--brand-badge-bg);
+            color: var(--brand-badge-color);
+            box-shadow: var(--brand-badge-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px;
+            flex-shrink: 0;
+            transition: background 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .brand-badge svg {
+            width: 100%;
+            height: 100%;
         }
 
         .navbar h1 {
             margin: 0;
-            font-size: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 800;
             color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-right: 40px;
-            padding: 15px 0;
+            letter-spacing: 0.4px;
+            padding: 0;
         }
 
         .nav-tabs {
             display: flex;
-            gap: 10px;
+            gap: 6px;
             height: 100%;
         }
 
         .nav-tab {
-            padding: 20px 25px;
-            font-size: 1.1rem;
+            padding: 18px 18px;
+            font-size: 0.96rem;
             font-weight: 600;
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--muted);
             cursor: pointer;
-            transition: all 0.2s;
-            border-bottom: 4px solid transparent;
+            transition: all var(--t-fast);
+            border-bottom: 3px solid transparent;
+            user-select: none;
         }
 
         .nav-tab:hover {
-            color: white;
-            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-strong);
+            background-color: rgba(255, 255, 255, 0.04);
         }
 
         .nav-tab.active {
-            color: white;
+            color: var(--text-strong);
             background-color: var(--nav-active);
-            border-bottom: 4px solid var(--accent);
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .tv-link-btn {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+            border-radius: 11px;
+            padding: 8px 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+            white-space: nowrap;
+        }
+
+        .tv-link-btn:hover {
+            background: var(--accent);
+            color: var(--text-on-accent);
         }
 
         /* Main Content Area */
         .main-content {
+            position: relative;
+            z-index: 2;
             flex: 1;
-            padding: 30px;
+            padding: 24px 26px 36px;
             overflow-y: auto;
         }
 
         .tab-pane {
             display: none;
-            max-width: 1000px;
+            max-width: 1060px;
             margin: 0 auto;
             flex-direction: column;
-            gap: 25px;
+            gap: 18px;
         }
 
         .tab-pane.active {
             display: flex;
+            animation: popIn 0.28s var(--ease-spring);
         }
 
-        /* Tab 1: Live Game Components */
+        /* Live Game Components */
         .global-state {
-            background-color: var(--panel-bg);
-            padding: 20px;
-            border-radius: 16px;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            padding: 18px 20px;
+            border-radius: var(--radius-lg);
             display: flex;
             justify-content: space-around;
             align-items: center;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: var(--surface-shadow);
         }
 
         .state-item {
             text-align: center;
+            min-width: 120px;
         }
 
         .state-label {
-            font-size: 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 600;
             text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--muted);
             letter-spacing: 1px;
         }
 
         .state-value {
-            font-size: 1.5rem;
-            font-weight: 700;
+            font-size: 1.38rem;
+            font-weight: 800;
             color: var(--accent);
-            margin-top: 5px;
+            margin-top: 4px;
         }
 
         .status-banner {
-            padding: 15px;
-            border-radius: 12px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
             text-align: center;
-            font-size: 1.2rem;
-            font-weight: 600;
-            background-color: rgba(0, 0, 0, 0.2);
+            font-size: 1.08rem;
+            font-weight: 700;
+            background: var(--surface-bg);
             border: 2px solid var(--btn-blue);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+        }
+
+        .spoiler-note {
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-top: -8px;
+        }
+
+        .admin-toast {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            background: var(--danger-bg);
+            border: 1.5px solid var(--danger);
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+        }
+
+        .admin-toast.ok {
+            background: var(--success-bg);
+            border-color: var(--success);
+        }
+
+        .lobby-banner {
+            text-align: center;
+            padding: 28px 22px;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border-strong);
+            backdrop-filter: blur(14px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--surface-shadow);
         }
 
         .table-container {
-            background-color: var(--panel-bg);
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--surface-shadow);
+            overflow-x: auto;
         }
 
         .table-container h2 {
             margin-top: 0;
-            margin-bottom: 20px;
-            color: var(--text-color);
+            margin-bottom: 14px;
+            color: var(--text-strong);
+            font-size: 1.18rem;
+            font-weight: 700;
         }
 
         table {
@@ -160,23 +269,26 @@
 
         th,
         td {
-            padding: 15px 20px;
+            padding: 12px 14px;
             text-align: left;
         }
 
         th {
-            background-color: var(--table-header);
-            color: rgba(255, 255, 255, 0.8);
-            font-weight: 600;
+            background-color: var(--table-header-bg);
+            color: var(--muted);
+            font-weight: 700;
             text-transform: uppercase;
-            font-size: 0.9rem;
-            border-radius: 8px;
+            font-size: 0.78rem;
+            letter-spacing: 0.6px;
         }
 
+        th:first-child { border-radius: 8px 0 0 8px; }
+        th:last-child { border-radius: 0 8px 8px 0; }
+
         td {
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: 500;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--table-border);
             vertical-align: middle;
         }
 
@@ -190,15 +302,15 @@
 
         .status-dot {
             display: inline-block;
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             margin-right: 8px;
         }
 
         .status-dot.online {
             background-color: var(--success);
-            box-shadow: 0 0 8px var(--success);
+            box-shadow: 0 0 9px var(--success);
         }
 
         .status-dot.offline {
@@ -206,242 +318,442 @@
         }
 
         .active-turn {
-            color: var(--btn-blue);
+            color: var(--brand-secondary);
             font-weight: 700;
+        }
+
+        .tag-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
+            margin-left: 8px;
+            background: var(--tag-turn-bg);
+            color: var(--tag-turn-text);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .tag-badge.tie {
+            background: var(--tie-bg);
+            color: #e9d5ff;
         }
 
         .controls {
-            background-color: var(--panel-bg);
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--surface-shadow);
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 20px;
+            gap: 12px;
             align-items: center;
         }
 
+        .tie-panel {
+            display: none;
+            background: var(--tie-bg);
+            border: 2px solid var(--tie);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .tie-panel h3 {
+            margin: 0 0 8px;
+            color: var(--accent);
+        }
+
+        .tie-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
         .btn {
-            border: none;
-            padding: 15px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 12px 22px;
             border-radius: 12px;
-            font-size: 1.1rem;
+            font-size: 0.96rem;
             font-weight: 700;
-            font-family: 'Poppins', sans-serif;
-            color: white;
+            font-family: inherit;
+            color: #ffffff;
             cursor: pointer;
-            transition: transform 0.1s, box-shadow 0.1s;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            filter: brightness(1.06);
         }
 
         .btn-start {
-            background-color: var(--success);
-            box-shadow: 0 6px 0 #44bd32;
+            background: linear-gradient(155deg, var(--success), var(--success-shadow));
+            box-shadow: 0 4px 0 var(--success-shadow);
         }
 
         .btn-start:active:not(:disabled) {
-            transform: translateY(6px);
-            box-shadow: 0 0px 0 #44bd32;
+            transform: translateY(4px);
+            box-shadow: 0 0 0 transparent;
         }
 
         .btn-next {
-            background-color: var(--btn-blue);
-            box-shadow: 0 6px 0 var(--btn-blue-shadow);
+            background: linear-gradient(155deg, var(--btn-blue), var(--btn-blue-shadow));
+            box-shadow: 0 4px 0 var(--btn-blue-shadow);
         }
 
         .btn-next:active:not(:disabled) {
-            transform: translateY(6px);
-            box-shadow: 0 0px 0 var(--btn-blue-shadow);
+            transform: translateY(4px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .btn-warn {
+            background: linear-gradient(155deg, var(--warn), var(--warn-shadow));
+            box-shadow: 0 4px 0 var(--warn-shadow);
+        }
+
+        .btn-warn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .btn-tie {
+            background: linear-gradient(155deg, var(--tie), var(--tie-shadow));
+            box-shadow: 0 4px 0 var(--tie-shadow);
+        }
+
+        .btn-tie:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 transparent;
         }
 
         .btn-danger {
-            background-color: var(--danger);
-            box-shadow: 0 6px 0 #c23616;
+            background: linear-gradient(155deg, var(--danger), var(--danger-shadow));
+            box-shadow: 0 4px 0 var(--danger-shadow);
         }
 
         .btn-danger:active:not(:disabled) {
-            transform: translateY(6px);
-            box-shadow: 0 0px 0 #c23616;
+            transform: translateY(4px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .btn-subtle {
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--surface-border);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            padding: 9px 16px;
+            font-size: 0.88rem;
+        }
+
+        .btn-subtle:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 transparent;
         }
 
         .btn:disabled {
-            background-color: #718093 !important;
-            box-shadow: 0 6px 0 #353b48 !important;
+            background: #475569 !important;
+            box-shadow: 0 4px 0 #1e293b !important;
             cursor: not-allowed;
-            opacity: 0.7;
+            opacity: 0.65;
         }
 
         .timer-display {
-            font-size: 3rem;
-            font-weight: 700;
+            font-size: 2.9rem;
+            font-weight: 800;
             color: var(--accent);
             text-align: center;
-            margin: 10px 0;
-            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            margin: 4px 0;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
             display: none;
         }
 
         .result-display {
-            text-align: center;
-            font-size: 1.5rem;
-            color: var(--success);
-            font-weight: 700;
             display: none;
-            margin: 15px 0;
+            background: var(--success-bg);
+            border: 2px solid var(--success);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .result-display .res-q {
+            font-size: 0.98rem;
+            color: var(--text);
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+
+        .result-display .res-a {
+            font-size: 1.25rem;
+            color: #bbf7d0;
+            font-weight: 800;
         }
 
         /* Score adjustment buttons */
         .score-adjust-container {
             display: flex;
-            gap: 5px;
-            margin-left: 10px;
+            gap: 6px;
         }
 
         .btn-score {
             width: 32px;
             height: 32px;
-            border-radius: 6px;
-            border: none;
-            font-size: 1.2rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 1.15rem;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            transition: transform 0.1s;
+            color: #ffffff;
         }
 
         .btn-score.plus {
             background-color: var(--success);
-            box-shadow: 0 3px 0 #44bd32;
+            box-shadow: 0 3px 0 var(--success-shadow);
         }
 
         .btn-score.minus {
             background-color: var(--danger);
-            box-shadow: 0 3px 0 #c23616;
+            box-shadow: 0 3px 0 var(--danger-shadow);
         }
 
         .btn-score:active {
             transform: translateY(3px);
-            box-shadow: 0 0px 0 transparent;
+            box-shadow: 0 0 0 transparent;
         }
 
         /* Chart Canvas */
         .chart-container {
-            background-color: var(--panel-bg);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-            height: 500px;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--surface-shadow);
+            height: 460px;
             width: 100%;
-            box-sizing: border-box;
         }
 
         /* Settings Tab */
         .settings-panel {
-            background-color: var(--panel-bg);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            box-shadow: var(--surface-shadow);
         }
 
         .settings-panel h2 {
             margin-top: 0;
-            margin-bottom: 25px;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--surface-border);
             padding-bottom: 10px;
+            font-size: 1.2rem;
+            color: var(--text-strong);
         }
 
         .setting-group {
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
-        .setting-group label {
+        .setting-group label.group-label {
             display: block;
-            font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
             color: var(--accent);
         }
 
         .setting-control {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px 20px;
-            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.24);
+            border: 1px solid var(--surface-border);
+            padding: 16px 18px;
+            border-radius: var(--radius-md);
         }
 
-        select {
-            background: #fff;
-            padding: 10px 15px;
-            border-radius: 8px;
-            border: none;
-            font-family: 'Poppins', sans-serif;
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 0.86rem;
+            color: var(--muted);
             font-weight: 600;
-            font-size: 1rem;
-            width: 100%;
-            max-width: 300px;
         }
 
-        select:disabled {
-            background: #dcdde1;
-            color: #7f8fa6;
-            cursor: not-allowed;
+        select,
+        input[type="text"] {
+            background: var(--input-bg);
+            color: var(--input-text);
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1.5px solid var(--input-border);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.94rem;
+            width: 100%;
+            outline: none;
+            transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        }
+
+        select:focus,
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--input-focus-ring);
+        }
+
+        .toggle-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 14px;
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            padding: 9px 14px;
+            border-radius: 10px;
+        }
+
+        .toggle-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .names-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .cat-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .category-list {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
         }
 
         .category-item {
             background: rgba(255, 255, 255, 0.05);
-            padding: 12px 15px;
-            border-radius: 8px;
+            border: 1px solid var(--surface-border);
+            padding: 10px 14px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
         }
 
         .category-item label {
             margin: 0;
-            font-size: 1rem;
+            font-size: 0.92rem;
             font-weight: 500;
-            color: white;
+            color: var(--text);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             cursor: pointer;
             flex: 1;
         }
 
         .category-item input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--btn-blue);
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent);
         }
 
         .inventory-count {
-            font-size: 0.85rem;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 3px 8px;
-            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid var(--surface-border);
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
             color: var(--accent);
+        }
+
+        .custom-q-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .custom-q-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 640px) {
+            .custom-q-grid {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                padding: 8px 16px;
+            }
+            .nav-tab {
+                padding: 12px 12px;
+                font-size: 0.88rem;
+            }
         }
     </style>
 </head>
 
 <body>
+    <div class="theme-top-bar"></div>
+    <div class="theme-ambient"></div>
+    <div class="fairy-lights" id="fairy-lights"></div>
+    <div id="snow-layer"></div>
 
     <!-- Navigation Bar -->
     <div class="navbar">
-        <h1>Quiz Admin</h1>
-        <div class="nav-tabs">
-            <div class="nav-tab active" onclick="switchTab('tab-live', this)">Aktuelles Spiel</div>
-            <div class="nav-tab" onclick="switchTab('tab-stats', this)">Statistiken</div>
-            <div class="nav-tab" onclick="switchTab('tab-settings', this)">Einstellungen</div>
+        <div class="nav-left">
+            <div class="brand-wrap">
+                <div class="brand-badge" data-theme-icon="admin"></div>
+                <h1>Quiz Admin</h1>
+            </div>
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="switchTab('tab-live', this)">Aktuelles Spiel</div>
+                <div class="nav-tab" onclick="switchTab('tab-stats', this)">Statistiken</div>
+                <div class="nav-tab" onclick="switchTab('tab-settings', this)">Einstellungen</div>
+            </div>
         </div>
+        <a class="tv-link-btn" href="/tv" target="_blank" rel="noopener">
+            <span class="ui-icon" data-theme-icon="tv"></span>
+            <span>TV-Ansicht öffnen</span>
+        </a>
     </div>
 
     <!-- Main Content Area -->
@@ -449,63 +761,111 @@
 
         <!-- ======================= TAB 1: LIVE GAME ======================= -->
         <div id="tab-live" class="tab-pane active">
-            <div id="init-overlay"
-                style="text-align: center; padding: 50px 20px; background: rgba(0,0,0,0.2); border-radius: 16px; margin-bottom: 20px;">
-                <h2 style="color: var(--accent); margin-bottom: 10px;">Wartet auf Initialisierung</h2>
-                <p style="color: #f5f6fa; font-size: 1.1rem;">Bitte öffne den Reiter "Einstellungen" und klicke auf
-                    "Spiel starten", um das Quiz zu initialisieren.</p>
+            <div id="admin-toast" class="admin-toast"></div>
+
+            <div id="init-overlay" class="lobby-banner">
+                <h2 style="color: var(--accent); margin: 0 0 8px;">Lobby aktiv – TV zeigt QR-Code &amp; Bestenliste</h2>
+                <p style="color: var(--text); font-size: 0.98rem; margin: 0 0 18px; opacity: 0.9;">Lass alle Spieler über den QR-Code auf der <strong>TV-Ansicht</strong> beitreten. Sobald alle bereit sind, starte die Runde!</p>
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <button class="btn btn-start" onclick="startGame()">▶ Spiel starten</button>
+                    <button class="btn btn-danger" onclick="hardReset()">⚠ Hard Reset (Alles zurücksetzen)</button>
+                </div>
             </div>
 
-            <div id="live-content-wrapper" style="display: none;">
-                <div class="global-state">
-                    <div class="state-item">
-                        <div class="state-label">Runde</div>
-                        <div class="state-value" id="gs-round">1/5</div>
+            <div id="live-content-wrapper" style="display: flex; flex-direction: column; gap: 18px;">
+                <div id="game-hud" style="display: none; flex-direction: column; gap: 18px;">
+                    <div class="global-state">
+                        <div class="state-item">
+                            <div class="state-label">Runde</div>
+                            <div class="state-value" id="gs-round">1/5</div>
+                        </div>
+                        <div class="state-item">
+                            <div class="state-label">Frage</div>
+                            <div class="state-value" id="gs-question">0/3</div>
+                        </div>
+                        <div class="state-item">
+                            <div class="state-label">Kategorie</div>
+                            <div class="state-value" id="gs-category">Wartet</div>
+                        </div>
+                        <div class="state-item">
+                            <div class="state-label">Am Zug</div>
+                            <div class="state-value" id="gs-turn">Spieler 1</div>
+                        </div>
                     </div>
-                    <div class="state-item">
-                        <div class="state-label">Frage</div>
-                        <div class="state-value" id="gs-question">1/3</div>
+
+                    <div id="status-banner" class="status-banner">Verbinde mit Server...</div>
+                    <div id="spoiler-note" class="spoiler-note">Spoilerfrei: Die richtige Antwort wird erst nach Abgabe aller Antworten angezeigt.</div>
+
+                    <div id="result-display" class="result-display">
+                        <div class="res-q" id="result-question"></div>
+                        <div class="res-a" id="result-answer"></div>
                     </div>
-                    <div class="state-item">
-                        <div class="state-label">Kategorie</div>
-                        <div class="state-value" id="gs-category">Wartet</div>
+
+                    <div id="timer-display" class="timer-display">20</div>
+
+                    <!-- Tie-Breaker Decision Panel (only when GAME_OVER with 2+ leaders) -->
+                    <div id="tie-panel" class="tie-panel">
+                        <h3>⚡ Gleichstand um Platz 1!</h3>
+                        <div id="tie-panel-text"></div>
+                        <div class="tie-actions">
+                            <button class="btn btn-tie" onclick="socket.emit('start_tiebreaker')">⚡ Stechen starten</button>
+                            <button class="btn btn-subtle" onclick="socket.emit('confirm_tie')">Gleichstand bestätigen</button>
+                        </div>
                     </div>
-                    <div class="state-item">
-                        <div class="state-label">Am Zug</div>
-                        <div class="state-value" id="gs-turn">Spieler 1</div>
+
+                    <!-- Admin Category Rescue Panel (only when WAITING_FOR_CATEGORY) -->
+                    <div id="category-rescue-panel" class="tie-panel" style="border-color: var(--btn-blue); background: var(--surface-bg);">
+                        <h3>🆘 Host-Steuerung: Kategorie wählen oder Spieler überspringen</h3>
+                        <div id="category-rescue-text" style="margin-bottom: 10px; font-size: 0.92rem; color: var(--muted);"></div>
+                        <div id="category-rescue-actions" class="tie-actions" style="flex-wrap: wrap;"></div>
                     </div>
                 </div>
-
-                <div id="status-banner" class="status-banner">
-                    Verbinde mit Server...
-                </div>
-
-                <div id="result-display" class="result-display"></div>
-                <div id="timer-display" class="timer-display">20</div>
 
                 <div class="table-container">
-                    <h2>Bestenliste</h2>
+                    <h2>Aktuelle Runde – Spieler &amp; Steuerung</h2>
                     <table>
                         <thead>
                             <tr>
                                 <th>Status</th>
                                 <th>Spieler</th>
                                 <th>Punkte</th>
-                                <th>Aktionen</th>
+                                <th>Siege 🏆</th>
+                                <th>Korrektur</th>
                                 <th>Zustand</th>
                             </tr>
                         </thead>
-                        <tbody id="leaderboard-body">
-                            <!-- Javascript populates this -->
-                        </tbody>
+                        <tbody id="leaderboard-body"></tbody>
                     </table>
                 </div>
 
-            </div> <!-- End live-content-wrapper -->
+                <div class="table-container" id="overall-leaderboard-card">
+                    <h2>🏆 Gesamtwertung (Alle Runden – Leaderboard)</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Platz</th>
+                                <th>Spieler</th>
+                                <th>Siege 🏆</th>
+                                <th>Gesamtpunkte</th>
+                                <th>Aktuelle Runde</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overall-leaderboard-body"></tbody>
+                    </table>
+                </div>
+            </div>
 
-            <div class="controls">
+            <div class="controls" id="live-controls" style="display:none;">
                 <button id="btn-start-question" class="btn btn-next" style="display:none;"
                     onclick="socket.emit('start_question')">Frage senden</button>
+
+                <button id="btn-pause-timer" class="btn btn-warn" style="display:none;"
+                    onclick="socket.emit('toggle_pause_timer')">⏸ Pause</button>
+                <button id="btn-extend-timer" class="btn btn-next" style="display:none;"
+                    onclick="socket.emit('extend_timer')">+10 Sek.</button>
+                <button id="btn-skip-question" class="btn btn-subtle" style="display:none;"
+                    onclick="skipQuestion()">Frage überspringen</button>
+
                 <button id="btn-next-state" class="btn btn-next" style="display:none;"
                     onclick="socket.emit('next_state')">Nächste Phase</button>
 
@@ -513,6 +873,10 @@
                     onclick="socket.emit('restart_round')">Runde zurücksetzen</button>
                 <button id="btn-end-game" class="btn btn-danger" style="display:none;"
                     onclick="socket.emit('end_game')">Spiel vorzeitig beenden</button>
+                <button id="btn-soft-reset" class="btn btn-warn" style="display:none;"
+                    onclick="softReset()">🔄 Soft Reset (Lobby)</button>
+                <button id="btn-hard-reset-live" class="btn btn-danger" style="display:none;"
+                    onclick="hardReset()">⚠ Hard Reset</button>
             </div>
         </div>
 
@@ -521,6 +885,9 @@
         <div id="tab-stats" class="tab-pane">
             <div class="chart-container">
                 <canvas id="scoreChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="winsChart"></canvas>
             </div>
         </div>
 
@@ -531,48 +898,151 @@
                 <h2>Spielkonfiguration</h2>
 
                 <div class="setting-group">
-                    <label>Spieleranzahl & Start</label>
+                    <label class="group-label">Spieleranzahl &amp; Start</label>
                     <div class="setting-control"
                         style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
-                        <div style="flex: 1; min-width: 150px;">
-                            <select id="num-players">
+                        <div style="flex: 1; min-width: 160px; max-width: 260px;">
+                            <select id="num-players" onchange="onPlayerCountChange()">
                                 <option value="2">2 Spieler</option>
                                 <option value="3">3 Spieler</option>
                                 <option value="4" selected>4 Spieler</option>
+                                <option value="5">5 Spieler</option>
+                                <option value="6">6 Spieler</option>
+                                <option value="7">7 Spieler</option>
+                                <option value="8">8 Spieler</option>
                             </select>
                         </div>
-                        <button id="btn-start-game" class="btn btn-start" disabled onclick="startGame()">Spiel
-                            starten</button>
+                        <button id="btn-start-game" class="btn btn-start" disabled onclick="startGame()">Spiel starten</button>
                     </div>
                 </div>
 
                 <div class="setting-group">
-                    <label>Spielmodus</label>
+                    <label class="group-label">Reset-Optionen</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                        <div class="setting-control"
+                            style="background: var(--warn-bg); border-left: 4px solid var(--warn); display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                            <div>
+                                <h3 style="margin:0 0 6px; color: var(--accent);">🔄 Soft Reset</h3>
+                                <p style="margin:0; color: var(--text); font-size: 0.92rem; opacity:0.9;">Beendet die aktuelle Spielrunde und bringt den TV zurück zur QR-Lobby. <strong>Behält</strong> alle verbundenen Spieler, Namen, Gesamtwertung (Siege &amp; Punkte) und bereits gespielte Fragen.</p>
+                            </div>
+                            <button class="btn btn-warn" onclick="softReset()">Soft Reset (Session beenden)</button>
+                        </div>
+                        <div class="setting-control"
+                            style="background: var(--danger-bg); border-left: 4px solid var(--danger); display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                            <div>
+                                <h3 style="margin:0 0 6px; color: #fecaca;">⚠ Hard Reset</h3>
+                                <p style="margin:0; color: var(--text); font-size: 0.92rem; opacity:0.9;">Setzt <strong>alles</strong> zurück: alle gespielten Fragen in der DB, alle Spieler &amp; Namen, die Gesamtwertung und die laufende Spielrunde. Handys kehren zum Beitrittsbildschirm zurück.</p>
+                            </div>
+                            <button class="btn btn-danger" onclick="hardReset()">Hard Reset (Alles zurücksetzen)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label class="group-label">Spielernamen / Teams</label>
                     <div class="setting-control">
-                        <select id="game-mode" disabled>
-                            <option value="single" selected>Einzelspieler</option>
-                            <option value="team">Team (kommt bald)</option>
-                        </select>
+                        <div class="names-grid" id="names-grid"></div>
+                        <button class="btn btn-next" type="button" onclick="savePlayerNames()">Namen speichern</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label class="group-label">Spielregeln &amp; Design</label>
+                    <div class="setting-control">
+                        <div class="settings-grid">
+                            <div class="field">
+                                <label for="set-rounds">Anzahl Runden</label>
+                                <select id="set-rounds" onchange="emitSettings()">
+                                    <option value="3">3 Runden (kurz)</option>
+                                    <option value="5" selected>5 Runden (Standard)</option>
+                                    <option value="7">7 Runden (lang)</option>
+                                    <option value="10">10 Runden (Marathon)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-qpr">Fragen pro Runde</label>
+                                <select id="set-qpr" onchange="emitSettings()">
+                                    <option value="2">2 Fragen</option>
+                                    <option value="3" selected>3 Fragen</option>
+                                    <option value="4">4 Fragen</option>
+                                    <option value="5">5 Fragen</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-duration">Zeit pro Frage</label>
+                                <select id="set-duration" onchange="emitSettings()">
+                                    <option value="15">15 Sekunden</option>
+                                    <option value="20" selected>20 Sekunden</option>
+                                    <option value="30">30 Sekunden</option>
+                                    <option value="45">45 Sekunden</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-theme">Design / Theme</label>
+                                <select id="set-theme" onchange="emitSettings()">
+                                    <option value="normal" selected>Normal (Standard)</option>
+                                    <option value="christmas">Weihnachten</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="toggle-row">
+                            <label class="toggle-item">
+                                <input type="checkbox" id="set-double-final" checked onchange="emitSettings()">
+                                Doppelte Punkte in der Finalrunde
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Eigene Familien-Frage hinzufügen</h2>
+                <div class="setting-group">
+                    <div class="setting-control">
+                        <div class="custom-q-grid">
+                            <div class="field full">
+                                <label for="cq-category">Kategorie</label>
+                                <input type="text" id="cq-category" list="category-datalist" placeholder="z. B. Familie Weihnachten">
+                                <datalist id="category-datalist"></datalist>
+                            </div>
+                            <div class="field full">
+                                <label for="cq-question">Frage</label>
+                                <input type="text" id="cq-question" placeholder="z. B. Wer hat 2024 den Weihnachtsbaum umgeworfen?">
+                            </div>
+                            <div class="field">
+                                <label for="cq-correct">Richtige Antwort</label>
+                                <input type="text" id="cq-correct" placeholder="Richtige Antwort">
+                            </div>
+                            <div class="field">
+                                <label for="cq-wrong1">Falsche Antwort 1</label>
+                                <input type="text" id="cq-wrong1" placeholder="Falsche Antwort 1">
+                            </div>
+                            <div class="field">
+                                <label for="cq-wrong2">Falsche Antwort 2</label>
+                                <input type="text" id="cq-wrong2" placeholder="Falsche Antwort 2">
+                            </div>
+                            <div class="field">
+                                <label for="cq-wrong3">Falsche Antwort 3</label>
+                                <input type="text" id="cq-wrong3" placeholder="Falsche Antwort 3">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px;">
+                            <button class="btn btn-start" type="button" onclick="submitCustomQuestion()">Frage speichern</button>
+                            <button class="btn btn-subtle" type="button" onclick="socket.emit('reload_csv')">questions.csv neu laden</button>
+                            <span id="custom-q-feedback" style="font-weight:600; font-size:0.92rem;"></span>
+                        </div>
                     </div>
                 </div>
 
                 <h2>Kategorien verwalten</h2>
-                <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-top: -10px;">Deaktivierte Kategorien werden beim Zufallsziehen ausgeschlossen. Die Zahl zeigt verfügbare Fragen.</p>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-top: -10px;">Deaktivierte Kategorien werden beim Zufallsziehen ausgeschlossen. Die Zahl zeigt verfügbare Fragen.</p>
                 <div class="setting-group">
                     <div class="setting-control">
-                        <div class="category-list" id="category-list">
-                            <p style="color: rgba(255,255,255,0.5);">Verbinde mit Server...</p>
+                        <div class="cat-toolbar">
+                            <button class="btn btn-subtle" type="button" onclick="setAllCategories(true)">Alle auswählen</button>
+                            <button class="btn btn-subtle" type="button" onclick="setAllCategories(false)">Alle abwählen</button>
                         </div>
-                    </div>
-                </div>
-
-                <h2>Datenbank Aktionen</h2>
-                <div class="setting-group">
-                    <div class="setting-control"
-                        style="background: rgba(232, 65, 24, 0.1); border-left: 4px solid var(--danger);">
-                        <p style="margin-top:0; color: #f5f6fa; font-size: 0.95rem;">Hiermit werden alle markierten
-                            Fragen wieder freigegeben. Danach können Fragen sich im Spiel wiederholen.</p>
-                        <button class="btn btn-danger" onclick="resetQuestions()">Fragen zurücksetzen (DB)</button>
+                        <div class="category-list" id="category-list">
+                            <p style="color: var(--muted);">Verbinde mit Server...</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -580,115 +1050,255 @@
 
     </div>
 
-    <!-- SOCKET AND LOGIC SCRIPT -->
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/theme-ui.js"></script>
     <script>
-        // --- SPA Tab Logic ---
-        function switchTab(tabId, tabElement) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
-            // Deactivate all nav styling
-            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+        ThemeUI.init({ snowCount: 24, lightCount: 26 });
 
-            // Activate selected
+        function switchTab(tabId, tabElement) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             tabElement.classList.add('active');
         }
 
-        // --- Chart.js Initialization ---
-        const ctx = document.getElementById('scoreChart').getContext('2d');
-        const scoreChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4'],
-                datasets: [{
-                    label: 'Punkte',
-                    data: [0, 0, 0, 0],
-                    backgroundColor: [
-                        'rgba(56, 173, 169, 0.8)',
-                        'rgba(250, 152, 58, 0.8)',
-                        'rgba(76, 209, 55, 0.8)',
-                        'rgba(232, 65, 24, 0.8)'
-                    ],
-                    borderColor: [
-                        'rgba(56, 173, 169, 1)',
-                        'rgba(250, 152, 58, 1)',
-                        'rgba(76, 209, 55, 1)',
-                        'rgba(232, 65, 24, 1)'
-                    ],
-                    borderWidth: 2,
-                    borderRadius: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { color: '#f5f6fa', font: { family: 'Poppins', size: 14 } },
-                        grid: { color: 'rgba(255,255,255,0.1)' }
-                    },
-                    x: {
-                        ticks: { color: '#f5f6fa', font: { family: 'Poppins', size: 14, weight: 'bold' } },
-                        grid: { display: false }
-                    }
+        // Chart.js Initialization (supports up to 8 players, theme-aware)
+        function getChartPalette() {
+            const p = ThemeUI.getPalette();
+            return {
+                colors: p.bars,
+                borders: p.bars.map(c => c.replace(/0\.\d+\)$/, '1)')),
+                title: p.chartTitle,
+                tick: p.chartTick,
+                grid: p.chartGrid
+            };
+        }
+
+        let scoreChart = null;
+        let winsChart = null;
+        if (typeof Chart !== 'undefined') {
+            const pal = getChartPalette();
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            scoreChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4'],
+                    datasets: [{
+                        label: 'Punkte',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: pal.colors.slice(0, 4),
+                        borderColor: pal.borders.slice(0, 4),
+                        borderWidth: 2,
+                        borderRadius: 10
+                    }]
                 },
-                plugins: {
-                    legend: { display: false },
-                    title: {
-                        display: true,
-                        text: 'Aktueller Punktestand',
-                        color: '#fbc531',
-                        font: { family: 'Poppins', size: 20, weight: 'bold' }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: pal.tick, font: { family: 'Poppins', size: 14 }, precision: 0 },
+                            grid: { color: pal.grid }
+                        },
+                        x: {
+                            ticks: { color: pal.tick, font: { family: 'Poppins', size: 13, weight: 'bold' } },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Aktueller Punktestand (laufendes Spiel)',
+                            color: pal.title,
+                            font: { family: 'Poppins', size: 20, weight: 'bold' }
+                        }
                     }
                 }
-            }
-        });
+            });
 
+            const winsCtx = document.getElementById('winsChart').getContext('2d');
+            winsChart = new Chart(winsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4'],
+                    datasets: [{
+                        label: 'Siege',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: pal.colors.slice(0, 4),
+                        borderColor: pal.borders.slice(0, 4),
+                        borderWidth: 2,
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: pal.tick, font: { family: 'Poppins', size: 14 }, precision: 0 },
+                            grid: { color: pal.grid }
+                        },
+                        x: {
+                            ticks: { color: pal.tick, font: { family: 'Poppins', size: 13, weight: 'bold' } },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: '🏆 Gesamtsiege (Abend-Bestenliste)',
+                            color: pal.title,
+                            font: { family: 'Poppins', size: 20, weight: 'bold' }
+                        }
+                    }
+                }
+            });
+        }
 
-        // --- Socket.IO Logic ---
+        function applyChartTheme() {
+            const pal = getChartPalette();
+            [scoreChart, winsChart].forEach(chart => {
+                if (!chart) return;
+                chart.options.scales.y.ticks.color = pal.tick;
+                chart.options.scales.y.grid.color = pal.grid;
+                chart.options.scales.x.ticks.color = pal.tick;
+                chart.options.plugins.title.color = pal.title;
+            });
+        }
+
         const socket = io();
-
         const statusBanner = document.getElementById('status-banner');
         const leaderboardBody = document.getElementById('leaderboard-body');
+        const overallLeaderboardBody = document.getElementById('overall-leaderboard-body');
         const timerEl = document.getElementById('timer-display');
         const resultEl = document.getElementById('result-display');
+        const resultQuestionEl = document.getElementById('result-question');
+        const resultAnswerEl = document.getElementById('result-answer');
+        const toastEl = document.getElementById('admin-toast');
 
-        // Buttons
         const btnStartGame = document.getElementById('btn-start-game');
         const btnStartQuestion = document.getElementById('btn-start-question');
+        const btnPauseTimer = document.getElementById('btn-pause-timer');
+        const btnExtendTimer = document.getElementById('btn-extend-timer');
+        const btnSkipQuestion = document.getElementById('btn-skip-question');
         const btnNextState = document.getElementById('btn-next-state');
         const btnRestartRound = document.getElementById('btn-restart-round');
         const btnEndGame = document.getElementById('btn-end-game');
+        const btnSoftReset = document.getElementById('btn-soft-reset');
+        const btnHardResetLive = document.getElementById('btn-hard-reset-live');
 
-        // Global State Display
         const gsRound = document.getElementById('gs-round');
         const gsQuestion = document.getElementById('gs-question');
         const gsCategory = document.getElementById('gs-category');
         const gsTurn = document.getElementById('gs-turn');
 
+        let latestState = null;
+        let lastReveal = null;
+        let allCategories = [];
+        let inventoryHealth = {};
+        let toastTimer = null;
+
+        function showToast(msg, ok = false) {
+            toastEl.textContent = msg;
+            toastEl.className = 'admin-toast' + (ok ? ' ok' : '');
+            toastEl.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 5000);
+        }
+
         function startGame() {
             const numPlayers = document.getElementById('num-players').value;
+            emitSettings();
             socket.emit('start_new_game', numPlayers);
-            // Switch to live tab automatically
             switchTab('tab-live', document.querySelectorAll('.nav-tab')[0]);
         }
 
-        // --- Category Management ---
-        let allCategories = [];
-        let inventoryHealth = {}; // category -> available count
+        function onPlayerCountChange() {
+            const count = parseInt(document.getElementById('num-players').value, 10) || 4;
+            socket.emit('update_player_count', { count });
+            renderNameInputs(count, latestState ? latestState.players : {});
+        }
+
+        function emitSettings() {
+            const theme = document.getElementById('set-theme').value || 'normal';
+            ThemeUI.apply(theme);
+            applyChartTheme();
+            socket.emit('update_settings', {
+                totalRounds: parseInt(document.getElementById('set-rounds').value, 10),
+                questionsPerRound: parseInt(document.getElementById('set-qpr').value, 10),
+                questionDuration: parseInt(document.getElementById('set-duration').value, 10),
+                doubleFinalRound: document.getElementById('set-double-final').checked,
+                theme,
+                christmasTheme: theme === 'christmas'
+            });
+        }
+
+        function renderNameInputs(count, playersMap) {
+            const grid = document.getElementById('names-grid');
+            // Do not wipe if user is actively typing in one of these inputs
+            if (grid.contains(document.activeElement) && grid.querySelectorAll('input').length === count) {
+                return;
+            }
+            grid.innerHTML = '';
+            for (let i = 1; i <= count; i++) {
+                const wrap = document.createElement('div');
+                wrap.className = 'field';
+                const label = document.createElement('label');
+                label.htmlFor = `pname-${i}`;
+                label.textContent = `Platz ${i}`;
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `pname-${i}`;
+                input.maxLength = 24;
+                input.dataset.playerId = String(i);
+                input.value = (playersMap && playersMap[i] && playersMap[i].name) || `Spieler ${i}`;
+                wrap.appendChild(label);
+                wrap.appendChild(input);
+                grid.appendChild(wrap);
+            }
+        }
+
+        function savePlayerNames() {
+            const dict = {};
+            document.querySelectorAll('#names-grid input').forEach(input => {
+                dict[input.dataset.playerId] = input.value.trim();
+            });
+            socket.emit('update_player_names', dict);
+            showToast('Spielernamen gespeichert.', true);
+        }
+
+        function skipQuestion() {
+            if (confirm('Aktuelle Frage überspringen und durch eine neue Frage ersetzen?')) {
+                socket.emit('skip_question');
+            }
+        }
 
         function renderCategoryList() {
             const container = document.getElementById('category-list');
+            const datalist = document.getElementById('category-datalist');
             if (!container || allCategories.length === 0) return;
 
+            // Preserve previous checked state for already-known categories
+            const prevState = {};
+            document.querySelectorAll('#category-list input[type=checkbox]').forEach(cb => {
+                prevState[cb.dataset.category] = cb.checked;
+            });
+
             container.innerHTML = '';
+            datalist.innerHTML = '';
+
             allCategories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                datalist.appendChild(opt);
+
                 const count = inventoryHealth[cat] !== undefined ? inventoryHealth[cat] : '?';
                 const id = 'cat-' + cat.replace(/[^a-zA-Z0-9]/g, '_');
 
-                // Build via DOM APIs so special chars like & in category names are never HTML-parsed
                 const item = document.createElement('div');
                 item.className = 'category-item';
 
@@ -698,15 +1308,15 @@
                 const input = document.createElement('input');
                 input.type = 'checkbox';
                 input.id = id;
-                input.checked = true;
-                input.dataset.category = cat; // Set directly — no HTML-entity mangling
+                input.checked = prevState[cat] !== undefined ? prevState[cat] : true;
+                input.dataset.category = cat;
 
                 label.appendChild(input);
                 label.appendChild(document.createTextNode(' ' + cat));
 
                 const span = document.createElement('span');
                 span.className = 'inventory-count';
-                span.textContent = count;
+                span.textContent = String(count);
 
                 item.appendChild(label);
                 item.appendChild(span);
@@ -716,182 +1326,440 @@
             });
         }
 
-        function onCategoryToggle() {
-            const checked = Array.from(document.querySelectorAll('#category-list input[type=checkbox]'))
+        function onCategoryToggle(evt) {
+            const checkboxes = Array.from(document.querySelectorAll('#category-list input[type=checkbox]'));
+            const checked = checkboxes
                 .filter(cb => cb.checked)
                 .map(cb => cb.dataset.category);
+            if (checkboxes.length > 0 && checked.length === 0) {
+                if (evt && evt.target) evt.target.checked = true;
+                showToast('Mindestens eine Kategorie muss aktiv bleiben.', false);
+                return;
+            }
             socket.emit('update_active_categories', checked);
         }
 
-        function resetQuestions() {
-            if (confirm('Sind Sie sicher, dass Sie alle bereits gespielten Fragen zurücksetzen möchten?')) {
-                socket.emit('reset_db_questions');
+        function setAllCategories(checked) {
+            const checkboxes = Array.from(document.querySelectorAll('#category-list input[type=checkbox]'));
+            if (!checked && checkboxes.length > 0) {
+                checkboxes.forEach((cb, idx) => { cb.checked = idx === 0; });
+                showToast('Mindestens eine Kategorie muss aktiv bleiben.', false);
+            } else {
+                checkboxes.forEach(cb => { cb.checked = checked; });
             }
+            onCategoryToggle();
+        }
+
+        function submitCustomQuestion() {
+            const payload = {
+                category: document.getElementById('cq-category').value,
+                question: document.getElementById('cq-question').value,
+                correct: document.getElementById('cq-correct').value,
+                wrong1: document.getElementById('cq-wrong1').value,
+                wrong2: document.getElementById('cq-wrong2').value,
+                wrong3: document.getElementById('cq-wrong3').value
+            };
+            socket.emit('add_custom_question', payload);
+        }
+
+        function softReset() {
+            const isActive = latestState && latestState.status !== 'WAITING_FOR_PLAYERS' && latestState.status !== 'GAME_OVER';
+            if (isActive && !confirm('Aktuelle Runde beenden und zurück zur QR-Lobby? (Spieler, Namen, Siege und gespielte Fragen bleiben erhalten.)')) {
+                return;
+            }
+            socket.emit('soft_reset');
+            switchTab('tab-live', document.querySelectorAll('.nav-tab')[0]);
+            showToast('Soft Reset durchgeführt – zurück in der Lobby.', true);
+        }
+
+        function hardReset() {
+            if (!confirm('HARD RESET: Alle gespielten Fragen, alle Spielernamen, alle Siege und die aktuelle Runde werden vollständig zurückgesetzt. Fortfahren?')) {
+                return;
+            }
+            socket.emit('hard_reset');
+            switchTab('tab-live', document.querySelectorAll('.nav-tab')[0]);
+            showToast('Hard Reset durchgeführt – alles zurückgesetzt.', true);
         }
 
         window.manualScoreAdjust = function (playerId, amount) {
-            socket.emit('manual_score_adjust', { playerId: playerId, amount: amount });
-            console.log(`Emtitted manual_score_adjust for Player ${playerId}: ${amount}`);
+            socket.emit('manual_score_adjust', { playerId, amount });
         };
 
         socket.on('connect', () => {
-            statusBanner.innerText = 'Als Game Master verbunden.';
+            statusBanner.textContent = 'Als Game Master verbunden.';
             statusBanner.style.borderColor = 'var(--success)';
             socket.emit('register_admin');
         });
 
         socket.on('disconnect', () => {
-            statusBanner.innerText = 'Vom Server getrennt.';
+            statusBanner.textContent = 'Vom Server getrennt.';
             statusBanner.style.borderColor = 'var(--danger)';
         });
 
+        socket.on('admin_error', (data) => {
+            showToast((data && data.message) || 'Aktion nicht möglich.', false);
+        });
+
+        socket.on('custom_question_result', (data) => {
+            const fb = document.getElementById('custom-q-feedback');
+            fb.textContent = data.message || '';
+            fb.style.color = data.ok ? 'var(--success)' : 'var(--danger)';
+            if (data.ok) {
+                document.getElementById('cq-question').value = '';
+                document.getElementById('cq-correct').value = '';
+                document.getElementById('cq-wrong1').value = '';
+                document.getElementById('cq-wrong2').value = '';
+                document.getElementById('cq-wrong3').value = '';
+            }
+        });
+
+        socket.on('csv_reloaded', (data) => {
+            const fb = document.getElementById('custom-q-feedback');
+            fb.textContent = data.message || 'CSV neu geladen.';
+            fb.style.color = 'var(--success)';
+        });
+
+        // STRICT: Reveal payload is ONLY emitted by the server AFTER everyone submitted / timer expired
         socket.on('admin_show_results', (data) => {
+            lastReveal = data;
             resultEl.style.display = 'block';
-            resultEl.innerText = `Index der richtigen Antwort: ${data.correctIndex}`;
+            resultQuestionEl.textContent = data.questionText ? `Frage: ${data.questionText}` : '';
+            const ptsNote = data.pointsAwarded === 2 ? ' (2× Finale!)' : (data.isTieBreaker ? ' (⚡ Stechen)' : '');
+            resultAnswerEl.textContent = `Richtige Antwort: ${data.correctText || ''}${ptsNote}`;
         });
 
         socket.on('state_update', (state) => {
+            latestState = state;
+            const settings = state.settings || { totalRounds: 5, questionsPerRound: 3, questionDuration: 20, doubleFinalRound: true, theme: 'normal', christmasTheme: false };
+            const activeTheme = ThemeUI.resolveFromSettings(settings);
+
+            // Sync theme cleanly across admin UI & charts
+            ThemeUI.apply(activeTheme);
+            applyChartTheme();
+
             if (state.status !== 'SHOWING_RESULTS') {
                 resultEl.style.display = 'none';
+                lastReveal = null;
             }
+
+            // Sync settings dropdowns
+            document.getElementById('set-rounds').value = String(settings.totalRounds);
+            document.getElementById('set-qpr').value = String(settings.questionsPerRound);
+            document.getElementById('set-duration').value = String(settings.questionDuration);
+            document.getElementById('set-double-final').checked = Boolean(settings.doubleFinalRound);
+            document.getElementById('set-theme').value = activeTheme;
+
+            const numPlayersToRender = state.numberOfPlayers || parseInt(document.getElementById('num-players').value, 10) || 4;
+            document.getElementById('num-players').value = String(numPlayersToRender);
+            renderNameInputs(numPlayersToRender, state.players);
+
+            const activePlayerObj = state.players[state.activePlayerTurn];
+            const activePlayerName = (activePlayerObj && activePlayerObj.name) || `Spieler ${state.activePlayerTurn}`;
 
             // Global State update
-            gsRound.innerText = `${state.currentRound}/5`;
-            gsQuestion.innerText = `${state.currentQuestionInRound}/3`;
-            gsCategory.innerText = state.currentCategory || 'Keine';
-            gsTurn.innerText = `Spieler ${state.activePlayerTurn}`;
+            gsRound.textContent = `${state.currentRound || 1}/${settings.totalRounds}`;
+            gsQuestion.textContent = state.isTieBreaker
+                ? '⚡ Stechen'
+                : `${state.currentQuestionInRound || 0}/${settings.questionsPerRound}`;
+            gsCategory.textContent = state.currentCategory || 'Keine';
+            gsTurn.textContent = state.isTieBreaker ? 'Stechen' : activePlayerName;
 
-            // Banner
+            const answeredStats = state.answeredStats || { answeredCount: 0, totalCount: 0 };
+
+            // Banner (spoiler-free!)
             if (state.status === 'WAITING_FOR_PLAYERS') {
-                statusBanner.innerText = 'System: Warte auf Spieler...';
+                statusBanner.textContent = 'System: Warte auf Spieler...';
                 statusBanner.style.borderColor = 'var(--btn-blue)';
             } else if (state.status === 'GAME_OVER') {
-                statusBanner.innerText = 'System: Spiel beendet! Turnier abgeschlossen.';
-                statusBanner.style.borderColor = 'var(--accent)';
+                const isTie = (state.tiedLeaders || []).length > 1 && !state.tieConfirmed;
+                statusBanner.textContent = isTie
+                    ? 'System: Gleichstand um Platz 1! Starte ein Stechen oder bestätige den Gleichstand.'
+                    : 'System: Spiel beendet! Turnier abgeschlossen.';
+                statusBanner.style.borderColor = isTie ? 'var(--tie)' : 'var(--accent)';
             } else if (state.status === 'WAITING_FOR_CATEGORY') {
-                statusBanner.innerText = `System: Spieler ${state.activePlayerTurn} wählt eine Kategorie.`;
+                statusBanner.textContent = `System: ${activePlayerName} wählt eine Kategorie.`;
                 statusBanner.style.borderColor = 'var(--accent)';
             } else if (state.status === 'QUESTION_READY') {
-                statusBanner.innerText = 'System: Frage bereit zum Senden.';
+                statusBanner.textContent = state.isTieBreaker
+                    ? 'System: Entscheidungsfrage bereit zum Senden.'
+                    : 'System: Frage bereit zum Senden.';
                 statusBanner.style.borderColor = 'var(--success)';
             } else if (state.status === 'QUESTION_ACTIVE') {
-                statusBanner.innerText = 'System: Timer läuft. Warte auf Antworten.';
-                statusBanner.style.borderColor = 'var(--danger)';
+                const pauseTxt = state.timerPaused ? ' (PAUSIERT)' : '';
+                statusBanner.textContent = `System: Timer läuft${pauseTxt} – ${answeredStats.answeredCount}/${answeredStats.totalCount} geantwortet.`;
+                statusBanner.style.borderColor = state.timerPaused ? 'var(--warn)' : 'var(--danger)';
             } else if (state.status === 'SHOWING_RESULTS') {
-                statusBanner.innerText = 'System: Zeige Ergebnisse.';
+                statusBanner.textContent = 'System: Ergebnisse werden angezeigt.';
                 statusBanner.style.borderColor = 'var(--success)';
             }
 
-            // Leaderboard Table
-            leaderboardBody.innerHTML = '';
-            let connectedCount = 0;
-            const numPlayersToRender = state.numberOfPlayers || parseInt(document.getElementById('num-players').value) || 4;
+            // Tie-breaker panel on GAME_OVER
+            const tiePanel = document.getElementById('tie-panel');
+            const showTiePanel = state.status === 'GAME_OVER' && (state.tiedLeaders || []).length > 1 && !state.tieConfirmed;
+            tiePanel.style.display = showTiePanel ? 'block' : 'none';
+            if (showTiePanel) {
+                const names = state.tiedLeaders
+                    .map(id => (state.players[id] && state.players[id].name) || `Spieler ${id}`)
+                    .join(', ');
+                document.getElementById('tie-panel-text').textContent =
+                    `Gleichauf auf Platz 1: ${names}. Starte eine Entscheidungsfrage nur für diese Spieler!`;
+            }
 
-            // Update Chart Data Arrays
+            // Admin Category Rescue Panel during WAITING_FOR_CATEGORY
+            const rescuePanel = document.getElementById('category-rescue-panel');
+            const showRescue = state.status === 'WAITING_FOR_CATEGORY';
+            rescuePanel.style.display = showRescue ? 'block' : 'none';
+            if (showRescue) {
+                const activeP = state.players[state.activePlayerTurn];
+                const connLabel = activeP && activeP.connected ? '' : ' (getrennt!)';
+                document.getElementById('category-rescue-text').textContent =
+                    `${activePlayerName}${connLabel} ist am Zug. Wähle stellvertretend eine Kategorie oder springe zum nächsten Spieler:`;
+                const actions = document.getElementById('category-rescue-actions');
+                actions.innerHTML = '';
+                (state.currentCategories || []).forEach(cat => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-next';
+                    btn.textContent = cat;
+                    btn.onclick = () => socket.emit('select_category', cat);
+                    actions.appendChild(btn);
+                });
+                const skipBtn = document.createElement('button');
+                skipBtn.className = 'btn btn-subtle';
+                skipBtn.textContent = '⏭ Spieler überspringen';
+                skipBtn.onclick = () => socket.emit('skip_turn');
+                actions.appendChild(skipBtn);
+            }
+
+            // Leaderboard Table (using textContent for safety)
+            leaderboardBody.innerHTML = '';
             const chartLabels = [];
             const chartData = [];
+            const winsChartData = [];
 
             for (let i = 1; i <= numPlayersToRender; i++) {
-                const p = state.players[i] || { connected: false, score: 0, currentAnswer: null };
-                if (p.connected) connectedCount++;
+                const p = state.players[i] || { connected: false, score: 0, wins: 0, currentAnswer: null, name: `Spieler ${i}` };
+                const pName = p.name || `Spieler ${i}`;
 
-                // Build chart data
-                chartLabels.push(`Spieler ${i}`);
+                chartLabels.push(pName);
                 chartData.push(p.score);
+                winsChartData.push(p.wins || 0);
 
                 let answerStatus = 'Wartet';
-                if (state.status === 'QUESTION_ACTIVE' && p.currentAnswer !== null) answerStatus = 'Geantwortet';
-                if (state.status === 'SHOWING_RESULTS') answerStatus = p.currentAnswer !== null ? 'Eingereicht' : 'Keine';
-                if (['WAITING_FOR_PLAYERS', 'WAITING_FOR_CATEGORY', 'QUESTION_READY'].includes(state.status)) {
+                if (state.status === 'QUESTION_ACTIVE') {
+                    if (state.isTieBreaker && !(state.tieBreakerPlayers || []).includes(i)) {
+                        answerStatus = 'Zuschauer';
+                    } else {
+                        answerStatus = p.currentAnswer !== null ? 'Geantwortet ✓' : 'Denkt nach...';
+                    }
+                } else if (state.status === 'SHOWING_RESULTS') {
+                    if (lastReveal && lastReveal.playerResults && lastReveal.playerResults[i]) {
+                        const pr = lastReveal.playerResults[i];
+                        if (state.isTieBreaker && !(state.tieBreakerPlayers || []).includes(i)) {
+                            answerStatus = 'Zuschauer';
+                        } else if (pr.selectedIndex === null || pr.selectedIndex === undefined) {
+                            answerStatus = 'Keine Antwort';
+                        } else {
+                            const chosenText = (lastReveal.options && lastReveal.options[pr.selectedIndex]) || '';
+                            answerStatus = pr.wasCorrect
+                                ? `✓ ${chosenText} (+${pr.pointsEarned})`
+                                : `✗ ${chosenText}`;
+                        }
+                    } else {
+                        answerStatus = p.currentAnswer !== null ? 'Eingereicht' : 'Keine';
+                    }
+                } else if (['WAITING_FOR_PLAYERS', 'WAITING_FOR_CATEGORY', 'QUESTION_READY'].includes(state.status)) {
                     answerStatus = p.connected ? 'Bereit' : 'Offline';
                 }
 
-                const isActiveTurn = (state.status !== 'GAME_OVER' && state.status !== 'WAITING_FOR_PLAYERS' && state.activePlayerTurn === i);
+                const isActiveTurn = (state.status !== 'GAME_OVER' && state.status !== 'WAITING_FOR_PLAYERS' && !state.isTieBreaker && state.activePlayerTurn === i);
+                const isTieContender = state.isTieBreaker && (state.tieBreakerPlayers || []).includes(i);
 
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>
-                        <span class="status-dot ${p.connected ? 'online' : 'offline'}"></span>
-                        ${p.connected ? 'Online' : 'Offline'}
-                    </td>
-                    <td class="${isActiveTurn ? 'active-turn' : ''}">Spieler ${i} ${isActiveTurn ? '(Am Zug)' : ''}</td>
-                    <td style="color:var(--accent); font-weight:700;">
-                        <span style="display:inline-block; min-width: 40px;">${p.score}</span>
-                    </td>
-                    <td>
-                        <div class="score-adjust-container">
-                            <button class="btn-score minus" title="Punkte abziehen" onclick="manualScoreAdjust(${i}, -1)">-</button>
-                            <button class="btn-score plus" title="Punkte hinzufügen" onclick="manualScoreAdjust(${i}, 1)">+</button>
-                        </div>
-                    </td>
-                    <td>${answerStatus}</td>
-                `;
+
+                const tdStatus = document.createElement('td');
+                const dot = document.createElement('span');
+                dot.className = `status-dot ${p.connected ? 'online' : 'offline'}`;
+                tdStatus.appendChild(dot);
+                tdStatus.appendChild(document.createTextNode(p.connected ? 'Online' : 'Offline'));
+
+                const tdName = document.createElement('td');
+                if (isActiveTurn) tdName.classList.add('active-turn');
+                tdName.appendChild(document.createTextNode(pName));
+                if (isActiveTurn) {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag-badge';
+                    tag.textContent = 'Am Zug';
+                    tdName.appendChild(tag);
+                }
+                if (isTieContender) {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag-badge tie';
+                    tag.textContent = 'Stechen';
+                    tdName.appendChild(tag);
+                }
+
+                const tdScore = document.createElement('td');
+                tdScore.style.color = 'var(--accent)';
+                tdScore.style.fontWeight = '700';
+                tdScore.textContent = String(p.score);
+
+                const tdWins = document.createElement('td');
+                tdWins.style.fontWeight = '700';
+                tdWins.textContent = (p.wins || 0) > 0 ? `🏆 ${p.wins}` : '0';
+
+                const tdActions = document.createElement('td');
+                const adjWrap = document.createElement('div');
+                adjWrap.className = 'score-adjust-container';
+                const btnMinus = document.createElement('button');
+                btnMinus.className = 'btn-score minus';
+                btnMinus.title = 'Punkte abziehen';
+                btnMinus.textContent = '-';
+                btnMinus.onclick = () => manualScoreAdjust(i, -1);
+                const btnPlus = document.createElement('button');
+                btnPlus.className = 'btn-score plus';
+                btnPlus.title = 'Punkte hinzufügen';
+                btnPlus.textContent = '+';
+                btnPlus.onclick = () => manualScoreAdjust(i, 1);
+                adjWrap.appendChild(btnMinus);
+                adjWrap.appendChild(btnPlus);
+                tdActions.appendChild(adjWrap);
+
+                const tdState = document.createElement('td');
+                tdState.textContent = answerStatus;
+
+                tr.appendChild(tdStatus);
+                tr.appendChild(tdName);
+                tr.appendChild(tdScore);
+                tr.appendChild(tdWins);
+                tr.appendChild(tdActions);
+                tr.appendChild(tdState);
                 leaderboardBody.appendChild(tr);
             }
 
-            // Update Chart Instance
-            scoreChart.data.labels = chartLabels;
-            scoreChart.data.datasets[0].data = chartData;
-            scoreChart.update();
+            // Update Overall Ranked Leaderboard Table (Alle Runden)
+            const rankedPlayers = [];
+            for (let i = 1; i <= numPlayersToRender; i++) {
+                const p = state.players[i] || { connected: false, score: 0, totalPoints: 0, wins: 0, name: `Spieler ${i}` };
+                rankedPlayers.push({
+                    id: i,
+                    name: p.name || `Spieler ${i}`,
+                    wins: p.wins || 0,
+                    totalPoints: p.totalPoints || 0,
+                    score: p.score || 0
+                });
+            }
+            rankedPlayers.sort((a, b) => b.wins - a.wins || b.totalPoints - a.totalPoints || b.score - a.score || a.id - b.id);
+            overallLeaderboardBody.innerHTML = '';
+            const medals = ['🥇', '🥈', '🥉'];
+            rankedPlayers.forEach((p, idx) => {
+                const tr = document.createElement('tr');
+                const tdRank = document.createElement('td');
+                tdRank.style.fontWeight = '700';
+                tdRank.textContent = medals[idx] || `#${idx + 1}`;
+                const tdN = document.createElement('td');
+                tdN.textContent = p.name;
+                const tdW = document.createElement('td');
+                tdW.style.color = 'var(--accent)';
+                tdW.style.fontWeight = '700';
+                tdW.textContent = `🏆 ${p.wins}`;
+                const tdTot = document.createElement('td');
+                tdTot.textContent = `${p.totalPoints} Pkt`;
+                const tdCur = document.createElement('td');
+                tdCur.textContent = `${p.score} Pkt`;
+                tr.appendChild(tdRank);
+                tr.appendChild(tdN);
+                tr.appendChild(tdW);
+                tr.appendChild(tdTot);
+                tr.appendChild(tdCur);
+                overallLeaderboardBody.appendChild(tr);
+            });
 
-            // Controls
+            // Update Chart Instances (only when Chart.js loaded)
+            const pal = getChartPalette();
+            if (scoreChart) {
+                scoreChart.data.labels = chartLabels;
+                scoreChart.data.datasets[0].data = chartData;
+                scoreChart.data.datasets[0].backgroundColor = pal.colors.slice(0, numPlayersToRender);
+                scoreChart.data.datasets[0].borderColor = pal.borders.slice(0, numPlayersToRender);
+                scoreChart.update();
+            }
+            if (winsChart) {
+                winsChart.data.labels = chartLabels;
+                winsChart.data.datasets[0].data = winsChartData;
+                winsChart.data.datasets[0].backgroundColor = pal.colors.slice(0, numPlayersToRender);
+                winsChart.data.datasets[0].borderColor = pal.borders.slice(0, numPlayersToRender);
+                winsChart.update();
+            }
+
+            // Controls visibility
             const isWaiting = state.status === 'WAITING_FOR_PLAYERS';
             const isGameOver = state.status === 'GAME_OVER';
+            const isGameActive = !isWaiting && !isGameOver;
 
             document.getElementById('init-overlay').style.display = isWaiting ? 'block' : 'none';
-            document.getElementById('live-content-wrapper').style.display = isWaiting ? 'none' : 'block';
+            document.getElementById('game-hud').style.display = isWaiting ? 'none' : 'flex';
+            document.getElementById('live-controls').style.display = !isWaiting ? 'flex' : 'none';
+            document.getElementById('spoiler-note').style.display =
+                (state.status === 'QUESTION_READY' || state.status === 'QUESTION_ACTIVE') ? 'block' : 'none';
 
             btnStartGame.style.display = 'block';
-            btnStartGame.innerText = isWaiting ? 'Spiel starten' : 'Spiel neustarten (Soft)';
+            btnStartGame.textContent = isWaiting ? 'Spiel starten' : 'Neues Spiel direkt starten';
             btnStartGame.disabled = false;
 
             btnStartQuestion.style.display = state.status === 'QUESTION_READY' ? 'block' : 'none';
+            btnPauseTimer.style.display = state.status === 'QUESTION_ACTIVE' ? 'block' : 'none';
+            btnPauseTimer.textContent = state.timerPaused ? '▶ Weiter' : '⏸ Pause';
+            btnExtendTimer.style.display = state.status === 'QUESTION_ACTIVE' ? 'block' : 'none';
+            btnSkipQuestion.style.display =
+                (state.status === 'QUESTION_READY' || state.status === 'QUESTION_ACTIVE') ? 'block' : 'none';
 
             btnNextState.style.display = state.status === 'SHOWING_RESULTS' ? 'block' : 'none';
-            btnNextState.innerText = (state.currentRound === 5 && state.currentQuestionInRound === 3) ? 'Spiel beenden' : 'Nächste Phase';
+            if (state.isTieBreaker) {
+                btnNextState.textContent = 'Zum Ergebnis';
+            } else if (state.currentRound >= settings.totalRounds && state.currentQuestionInRound >= settings.questionsPerRound) {
+                btnNextState.textContent = 'Spiel beenden';
+            } else {
+                btnNextState.textContent = 'Nächste Phase';
+            }
 
-            const isGameActive = !isWaiting && !isGameOver;
-            btnRestartRound.style.display = isGameActive ? 'block' : 'none';
+            btnRestartRound.style.display = isGameActive && !state.isTieBreaker ? 'block' : 'none';
             btnEndGame.style.display = isGameActive ? 'block' : 'none';
+            btnSoftReset.style.display = !isWaiting ? 'inline-block' : 'none';
+            btnHardResetLive.style.display = !isWaiting ? 'inline-block' : 'none';
 
             if (state.status !== 'QUESTION_ACTIVE') {
                 timerEl.style.display = 'none';
-            }
-
-            // Sync settings dropdown if game active
-            if (isGameActive && state.numberOfPlayers) {
-                document.getElementById('num-players').value = state.numberOfPlayers;
+            } else {
+                timerEl.style.display = 'block';
+                timerEl.textContent = state.timerPaused ? `${state.timerTimeLeft} (PAUSIERT)` : String(state.timerTimeLeft);
             }
         });
 
         socket.on('timer_update', (data) => {
             timerEl.style.display = 'block';
-            timerEl.innerText = data.timeLeft;
+            timerEl.textContent = data.paused ? `${data.timeLeft} (PAUSIERT)` : String(data.timeLeft);
         });
 
         socket.on('all_categories', (categories) => {
-            allCategories = categories;
+            allCategories = categories || [];
             renderCategoryList();
-            // After rendering, sync active categories with server
             onCategoryToggle();
         });
 
         socket.on('inventory_health', (healthData) => {
             inventoryHealth = {};
-            healthData.forEach(row => { inventoryHealth[row.category] = row.available_count; });
-            // Update counts in existing list if already rendered
+            (healthData || []).forEach(row => { inventoryHealth[row.category] = row.available_count; });
             document.querySelectorAll('#category-list .category-item').forEach(item => {
                 const cb = item.querySelector('input');
                 if (cb) {
                     const cat = cb.dataset.category;
                     const span = item.querySelector('.inventory-count');
                     if (span && inventoryHealth[cat] !== undefined) {
-                        span.innerText = inventoryHealth[cat];
+                        span.textContent = String(inventoryHealth[cat]);
                     }
                 }
             });
         });
-
     </script>
 </body>
 

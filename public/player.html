@@ -5,99 +5,143 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Quizduell Spieler</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/theme-normal.css">
+    <link rel="stylesheet" href="/css/theme-christmas.css">
     <style>
-        :root {
-            --primary-bg: #1e3799;
-            --secondary-bg: #4a69bd;
-            --accent: #fbc531;
-            --text-color: #ffffff;
-            --btn-blue: #38ada9;
-            --btn-blue-shadow: #079992;
-            --btn-correct: #2ecc71;
-            --btn-incorrect: #e74c3c;
-            --btn-category: #fa983a;
-            --btn-category-shadow: #e58e26;
-            --timer-green: #2ecc71;
-            --timer-orange: #f39c12;
-            --timer-red: #e74c3c;
+        /* Theme-mapped legacy variable aliases so existing JS status colors stay synced */
+        :root,
+        body.christmas-theme {
+            --primary-bg: var(--bg-1);
+            --secondary-bg: var(--status-box-bg);
+            --text-color: var(--text);
+            --btn-correct: var(--success);
+            --btn-incorrect: var(--danger);
+            --btn-category: var(--category);
+            --btn-category-shadow: var(--category-shadow);
+            --timer-green: var(--success);
+            --timer-orange: var(--warn);
+            --timer-red: var(--danger);
         }
 
         body {
-            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: var(--primary-bg);
-            color: var(--text-color);
-            box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            height: 100dvh; /* dynamic viewport height — accounts for mobile browser chrome */
+            align-items: center;
+            height: 100dvh;
             overflow: hidden;
             user-select: none;
+            position: relative;
         }
 
         /* Header */
         .header {
+            position: relative;
+            z-index: 2;
             width: 100%;
-            padding: 15px 20px;
-            background-color: rgba(0, 0, 0, 0.15);
+            padding: 14px 18px;
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--surface-border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-sizing: border-box;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .header-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--brand-badge-bg);
+            color: var(--brand-badge-color);
+            box-shadow: var(--brand-badge-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            flex-shrink: 0;
+        }
+
+        .header-icon svg {
+            width: 100%;
+            height: 100%;
         }
 
         .player-info {
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
 
         h1 {
-            font-size: 1.2rem;
+            font-size: 1.12rem;
             margin: 0;
             font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-strong);
         }
 
         #round-info {
-            font-size: 0.8rem;
-            opacity: 0.9;
-            margin-top: 2px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 500;
+            margin-top: 1px;
         }
 
         .score-box {
-            font-size: 1.2rem;
-            font-weight: 700;
+            font-size: 1.08rem;
+            font-weight: 800;
             color: var(--accent);
-            background: rgba(0, 0, 0, 0.25);
-            padding: 6px 14px;
+            background: var(--surface-bg-elevated);
+            border: 1px solid var(--surface-border-strong);
+            padding: 7px 14px;
             border-radius: 12px;
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.28s var(--ease-bounce), border-color 0.3s ease;
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         /* App container */
         #app {
+            position: relative;
+            z-index: 2;
             width: 100%;
-            max-width: 500px;
+            max-width: 520px;
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 12px 16px;
-            box-sizing: border-box;
-            min-height: 0; /* allow flex children to shrink */
+            padding: 14px 16px 18px;
+            min-height: 0;
         }
 
         /* Status box */
         .status-box {
             text-align: center;
-            padding: 10px 12px;
+            padding: 12px 14px;
             background-color: var(--secondary-bg);
-            border-radius: 14px;
-            font-weight: 600;
-            font-size: 1rem;
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 0.96rem;
             margin-bottom: 10px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
             flex-shrink: 0;
         }
 
@@ -105,37 +149,40 @@
             animation: pulseFade 2s infinite;
         }
 
-        @keyframes pulseFade {
-            0% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.7;
-            }
-
-            100% {
-                opacity: 1;
-            }
+        .sub-status {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--radius-pill);
+            padding: 4px 12px;
+            margin: 0 auto 10px;
+            display: none;
+            flex-shrink: 0;
         }
 
         /* Timer */
         .timer-container {
             width: 100%;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 5px;
-            margin-bottom: 10px;
+            height: 11px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-pill);
+            margin-bottom: 12px;
             overflow: hidden;
             display: none;
             flex-shrink: 0;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
         }
 
         .timer-bar {
             height: 100%;
             width: 100%;
             background-color: var(--timer-green);
-            transition: width 1s linear, background-color 0.5s;
+            border-radius: var(--radius-pill);
+            transition: width 1s linear, background-color 0.4s ease;
         }
 
         /* Dynamic Area */
@@ -144,123 +191,161 @@
             display: flex;
             flex-direction: column;
             width: 100%;
-            min-height: 0; /* critical — allows this flex child to shrink below content size */
+            min-height: 0;
+            overflow-y: auto;
         }
 
         /* Buttons */
         .btn {
-            background-color: #ffffff;
-            color: var(--primary-bg);
-            border: none;
+            background: var(--player-btn-bg);
+            color: var(--player-btn-text);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 16px;
-            font-size: 1.1rem;
+            font-size: 1.02rem;
             font-weight: 700;
-            font-family: 'Poppins', sans-serif;
+            font-family: inherit;
             cursor: pointer;
-            box-shadow: 0 6px 0 #dcdde1;
-            transition: transform 0.1s, box-shadow 0.1s, background-color 0.3s;
+            box-shadow: 0 5px 0 var(--player-btn-shadow), 0 8px 18px rgba(0, 0, 0, 0.22);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.25s ease, opacity 0.25s ease;
             text-align: center;
             display: flex;
             justify-content: center;
             align-items: center;
             -webkit-tap-highlight-color: transparent;
+            word-break: break-word;
+            padding: 12px;
         }
 
         .btn:active:not(:disabled) {
-            transform: translateY(6px);
-            box-shadow: 0 0px 0 #dcdde1;
+            transform: translateY(5px);
+            box-shadow: 0 0 0 transparent;
+        }
+
+        .btn.selected {
+            background: var(--accent) !important;
+            color: var(--text-on-accent) !important;
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 22px var(--accent-soft) !important;
+            transform: translateY(5px);
         }
 
         /* Category Buttons */
         .category-container {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            margin-top: 10px;
+            gap: 14px;
+            margin-top: 8px;
         }
 
         .cat-btn {
-            background-color: var(--btn-category);
-            color: white;
-            box-shadow: 0 6px 0 var(--btn-category-shadow);
-            font-size: 1.2rem;
-            padding: 24px;
+            background: var(--category-grad);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 6px 0 var(--category-shadow), 0 12px 24px rgba(0, 0, 0, 0.28);
+            font-size: 1.16rem;
+            padding: 24px 18px;
+            letter-spacing: 0.2px;
         }
 
         .cat-btn:active:not(:disabled) {
             transform: translateY(6px);
-            box-shadow: 0 0px 0 var(--btn-category-shadow);
+            box-shadow: 0 0 0 transparent;
         }
 
         /* Question View */
         .question-text-box {
-            background: white;
-            color: var(--primary-bg);
-            padding: 14px 16px;
-            border-radius: 14px;
-            font-size: 1.1rem;
+            background: var(--question-card-bg);
+            color: var(--question-card-text);
+            border: 1.5px solid var(--question-card-border);
+            padding: 16px 18px;
+            border-radius: 16px;
+            font-size: 1.04rem;
             font-weight: 700;
+            line-height: 1.35;
             text-align: center;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
             word-wrap: break-word;
             flex-shrink: 1;
-            overflow: hidden;
         }
 
         .options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr; /* equal-height rows that fill available space */
-            gap: 10px;
-            flex: 1;             /* take all remaining vertical space */
-            min-height: 0;     /* allow shrinking */
+            grid-template-rows: 1fr 1fr;
+            gap: 11px;
+            flex: 1;
+            min-height: 0;
             margin-bottom: 6px;
         }
 
         .answer-btn {
-            font-size: 0.95rem;
-            padding: 8px;
-            min-height: 0;   /* let the grid row dictate height */
-            height: 100%;    /* fill the grid cell */
+            font-size: 0.94rem;
+            padding: 12px 10px;
+            min-height: 0;
+            height: 100%;
+            line-height: 1.25;
+        }
+
+        .spectator-card {
+            background: var(--tie-bg);
+            border: 2px solid var(--tie);
+            border-radius: var(--radius-lg);
+            padding: 28px 22px;
+            text-align: center;
+            margin-top: 18px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .spectator-card h2 {
+            margin: 0 0 10px;
+            color: var(--accent);
         }
 
         /* Game Over Leaderboard */
         .leaderboard-item {
             display: flex;
             justify-content: space-between;
-            background: var(--secondary-bg);
-            padding: 15px 20px;
-            margin-bottom: 10px;
-            border-radius: 12px;
+            align-items: center;
+            background: var(--surface-bg);
+            border: 1px solid var(--surface-border);
+            padding: 13px 18px;
+            margin-bottom: 9px;
+            border-radius: 13px;
             font-weight: 600;
-            font-size: 1.1rem;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
         }
 
         .leaderboard-item.me {
-            background: var(--btn-category);
-            box-shadow: 0 4px 0 var(--btn-category-shadow);
+            background: var(--category-grad);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            box-shadow: 0 4px 0 var(--category-shadow);
         }
 
         /* Result Colors */
         .btn.correct {
-            background-color: var(--btn-correct) !important;
-            color: white !important;
-            box-shadow: 0 0px 0 transparent !important;
-            transform: translateY(6px);
+            background: var(--tile-correct) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.7) !important;
+            box-shadow: 0 0 22px rgba(34, 197, 94, 0.45) !important;
+            transform: translateY(5px);
         }
 
         .btn.incorrect {
-            background-color: var(--btn-incorrect) !important;
-            color: white !important;
-            box-shadow: 0 0px 0 transparent !important;
-            transform: translateY(6px);
+            background: var(--danger) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.45) !important;
+            box-shadow: 0 0 0 transparent !important;
+            transform: translateY(5px);
         }
 
         .btn.fade {
-            opacity: 0.5;
-            box-shadow: 0 0px 0 transparent !important;
-            transform: translateY(6px);
+            opacity: 0.38;
+            box-shadow: 0 0 0 transparent !important;
+            transform: translateY(5px);
         }
 
         .answer-btn:disabled {
@@ -270,16 +355,25 @@
 </head>
 
 <body>
+    <div class="theme-top-bar"></div>
+    <div class="theme-ambient"></div>
+    <div class="fairy-lights" id="fairy-lights"></div>
+    <div id="snow-layer"></div>
+
     <div class="header">
-        <div class="player-info">
-            <h1 id="player-title">Spieler</h1>
-            <div id="round-info">Runde 1/5 | Wartet</div>
+        <div class="header-left">
+            <div class="header-icon" data-theme-icon="brand"></div>
+            <div class="player-info">
+                <h1 id="player-title">Spieler</h1>
+                <div id="round-info">Wartelobby</div>
+            </div>
         </div>
         <div id="score-display" class="score-box">0 Pkt</div>
     </div>
 
     <div id="app">
         <div id="game-status" class="status-box pulse">Verbinde mit Server...</div>
+        <div id="sub-status" class="sub-status"></div>
 
         <div id="timer-container" class="timer-container">
             <div id="timer-bar" class="timer-bar"></div>
@@ -289,127 +383,317 @@
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/theme-ui.js"></script>
     <script>
+        ThemeUI.init({ snowCount: 18, lightCount: 14 });
+
         const socket = io();
         const pathParts = window.location.pathname.split('/');
         const playerId = parseInt(pathParts[pathParts.length - 1], 10);
 
-        document.getElementById('player-title').innerText = `Spieler ${playerId}`;
+        // Extract optional ?name=... once on join, then clean URL so later admin renames stick
+        const params = new URLSearchParams(window.location.search);
+        const initialQueryName = params.get('name');
+        if (initialQueryName) {
+            history.replaceState(null, '', window.location.pathname);
+        }
 
+        const playerTitleEl = document.getElementById('player-title');
         const statusEl = document.getElementById('game-status');
+        const subStatusEl = document.getElementById('sub-status');
         const contentEl = document.getElementById('content-area');
         const timerContainer = document.getElementById('timer-container');
         const timerBar = document.getElementById('timer-bar');
         const scoreEl = document.getElementById('score-display');
         const roundInfoEl = document.getElementById('round-info');
 
+        playerTitleEl.textContent = initialQueryName || `Spieler ${playerId}`;
+
         let mySelectedAnswer = null;
         let myScore = 0;
         let currentStatus = '';
-        let lastCategories = []; // cache in case state_update arrives before choose_category
+        let currentDuration = 20;
+        let lastCategories = [];
+        let latestState = null;
+
+        function getPlayerName(id, stateObj = latestState) {
+            const p = stateObj && stateObj.players && stateObj.players[id];
+            return (p && p.name) || `Spieler ${id}`;
+        }
+
+        function setStatusBox(text, bgColor = '', pulse = false, textColor = '') {
+            statusEl.textContent = text;
+            statusEl.className = 'status-box' + (pulse ? ' pulse' : '');
+            statusEl.style.backgroundColor = bgColor || 'var(--secondary-bg)';
+            statusEl.style.color = textColor || '#ffffff';
+        }
 
         function renderCategories(categories) {
             if (!categories || categories.length === 0) {
                 contentEl.innerHTML = '';
-                statusEl.innerText = 'Bitte setze Fragen zurück!';
-                statusEl.className = 'status-box pulse';
-                statusEl.style.backgroundColor = 'var(--timer-red)';
+                setStatusBox('Bitte setze Fragen zurück!', 'var(--timer-red)', true);
                 return;
             }
-            contentEl.innerHTML = '<div class="category-container" id="cat-container"></div>';
-            const catContainer = document.getElementById('cat-container');
+            contentEl.innerHTML = '';
+            const catContainer = document.createElement('div');
+            catContainer.className = 'category-container';
+            catContainer.id = 'cat-container';
+
             categories.forEach(cat => {
                 const btn = document.createElement('button');
                 btn.className = 'btn cat-btn';
-                btn.innerText = cat;
+                btn.textContent = cat;
                 btn.onclick = () => {
                     socket.emit('select_category', cat);
                     document.querySelectorAll('.cat-btn').forEach(b => {
                         b.disabled = true;
                         if (b !== btn) b.style.opacity = '0.5';
                     });
-                    statusEl.innerText = 'Kategorie bestätigt!';
-                    statusEl.style.backgroundColor = 'var(--secondary-bg)';
+                    setStatusBox('Kategorie bestätigt!', 'var(--secondary-bg)', false);
                 };
                 catContainer.appendChild(btn);
             });
+            contentEl.appendChild(catContainer);
         }
 
+        function renderQuestionUI(q) {
+            const isSpectator = Boolean(
+                q.isTieBreaker &&
+                Array.isArray(q.tieBreakerPlayers) &&
+                !q.tieBreakerPlayers.includes(playerId)
+            );
+
+            contentEl.innerHTML = '';
+
+            if (isSpectator) {
+                const names = q.tieBreakerPlayers.map(id => getPlayerName(id)).join(' & ');
+                const card = document.createElement('div');
+                card.className = 'spectator-card';
+                const h2 = document.createElement('h2');
+                h2.textContent = '⚡ Stechen läuft!';
+                const p = document.createElement('p');
+                p.textContent = `Duell zwischen ${names}. Drücke die Daumen!`;
+                card.appendChild(h2);
+                card.appendChild(p);
+                contentEl.appendChild(card);
+                setStatusBox('Zuschauer im Stechen', 'var(--tie)', true);
+                return;
+            }
+
+            const qBox = document.createElement('div');
+            qBox.className = 'question-text-box';
+            qBox.textContent = q.text || '';
+            contentEl.appendChild(qBox);
+
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+
+            (q.options || []).forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn answer-btn';
+                btn.id = `btn-${index}`;
+                btn.textContent = opt;
+                btn.onclick = () => window.submitAnswer(index);
+                grid.appendChild(btn);
+            });
+            contentEl.appendChild(grid);
+
+            if (q.lockedAnswer !== null && q.lockedAnswer !== undefined) {
+                mySelectedAnswer = q.lockedAnswer;
+                applyLockedStyling(q.lockedAnswer);
+                setStatusBox('Antwort eingeloggt. Warte...', 'var(--secondary-bg)', false);
+            } else {
+                mySelectedAnswer = null;
+                setStatusBox(
+                    q.isTieBreaker ? '⚡ Stechen! Antworte schnell!' : 'Antworte schnell!',
+                    q.isTieBreaker ? 'var(--tie)' : 'var(--timer-orange)',
+                    false
+                );
+            }
+        }
+
+        function applyLockedStyling(index) {
+            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === index) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.add('fade');
+                }
+            });
+        }
+
+        function updateTimerBar(timeLeft, duration) {
+            const dur = Math.max(1, duration || currentDuration || 20);
+            const pct = Math.max(0, Math.min(100, (timeLeft / dur) * 100));
+            timerBar.style.width = `${pct}%`;
+
+            if (timeLeft <= 5) {
+                timerBar.style.backgroundColor = 'var(--timer-red)';
+            } else if (timeLeft <= Math.ceil(dur * 0.45)) {
+                timerBar.style.backgroundColor = 'var(--timer-orange)';
+            } else {
+                timerBar.style.backgroundColor = 'var(--timer-green)';
+            }
+        }
+
+        function applyRevealStyles(data) {
+            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.remove('selected', 'correct', 'incorrect', 'fade');
+                if (i === data.correctIndex) {
+                    btn.classList.add('correct');
+                } else if (i === mySelectedAnswer) {
+                    btn.classList.add('incorrect');
+                } else {
+                    btn.classList.add('fade');
+                }
+            });
+        }
+
+        let nameSentOnConnect = false;
         socket.on('connect', () => {
-            statusEl.innerText = 'Verbunden! Warte auf Spiel...';
-            socket.emit('register_player', { playerId: playerId });
+            setStatusBox('Verbunden! Warte auf Spiel...', 'var(--secondary-bg)', true);
+            const payload = { playerId };
+            if (initialQueryName && !nameSentOnConnect) {
+                payload.name = initialQueryName;
+                nameSentOnConnect = true;
+            }
+            socket.emit('register_player', payload);
         });
 
         socket.on('disconnect', () => {
-            statusEl.innerText = 'Vom Server getrennt.';
-            statusEl.className = 'status-box';
-            contentEl.innerHTML = '';
+            setStatusBox('Vom Server getrennt.', 'var(--timer-red)', false);
+            subStatusEl.style.display = 'none';
             timerContainer.style.display = 'none';
         });
 
+        socket.on('names_updated', (playersMap) => {
+            if (playersMap && playersMap[playerId] && playersMap[playerId].name) {
+                playerTitleEl.textContent = playersMap[playerId].name;
+            }
+        });
+
+        socket.on('hard_reset', () => {
+            localStorage.removeItem('quiz_player_name');
+            window.location.href = '/join';
+        });
+
         socket.on('state_update', (state) => {
+            latestState = state;
             currentStatus = state.status;
+            const settings = state.settings || { totalRounds: 5, questionsPerRound: 3, questionDuration: 20, doubleFinalRound: true, theme: 'normal', christmasTheme: false };
+            currentDuration = settings.questionDuration || 20;
+
+            const activeTheme = ThemeUI.resolveFromSettings(settings);
+            ThemeUI.apply(activeTheme);
 
             if (state.players[playerId]) {
+                playerTitleEl.textContent = state.players[playerId].name || `Spieler ${playerId}`;
                 const newScore = state.players[playerId].score;
                 if (newScore !== myScore) {
                     myScore = newScore;
-                    scoreEl.innerText = `${myScore} Pkt`;
-                    scoreEl.style.transform = 'scale(1.2)';
+                    scoreEl.textContent = `${myScore} Pkt`;
+                    scoreEl.style.transform = 'scale(1.22)';
                     setTimeout(() => scoreEl.style.transform = 'none', 300);
                 }
             }
 
-            if (state.status === 'WAITING_FOR_PLAYERS') {
-                statusEl.innerText = 'Warte auf alle Spieler...';
-                statusEl.className = 'status-box pulse';
-                contentEl.innerHTML = '';
-                roundInfoEl.innerText = 'Wartelobby';
-            } else if (state.status === 'GAME_OVER') {
-                roundInfoEl.innerText = 'Spiel beendet';
-                timerContainer.style.display = 'none';
-                statusEl.innerText = 'Turnier abgeschlossen!';
-                statusEl.className = 'status-box';
-                statusEl.style.backgroundColor = 'var(--accent)';
-                statusEl.style.color = '#333';
-
-                const sortedPlayers = Object.entries(state.players)
-                    .filter(([id, p]) => p.connected || p.score > 0)
-                    .map(([id, p]) => ({ id, score: p.score }))
-                    .sort((a, b) => b.score - a.score);
-
-                const myRank = sortedPlayers.findIndex(p => p.id == playerId) + 1;
-
-                let html = `<h2 style="text-align:center; margin-top:0;">Endplatzierung</h2>`;
-                html += `<p style="text-align:center; font-size:1.2rem; font-weight:bold; color:var(--accent);">Du bist auf Platz #${myRank}</p>`;
-
-                html += `<div style="display:flex; flex-direction:column; margin-top: 15px;">`;
-                sortedPlayers.forEach((p, idx) => {
-                    const isMe = p.id == playerId;
-                    html += `
-                        <div class="leaderboard-item ${isMe ? 'me' : ''}">
-                            <span>#${idx + 1} Spieler ${p.id}</span>
-                            <span>${p.score} Pkt</span>
-                        </div>
-                    `;
-                });
-                html += `</div>`;
-                html += `<p style="text-align:center; margin-top:20px; font-size: 0.9rem; opacity:0.8;">Admin wird das Spiel bald neu starten.</p>`;
-                contentEl.innerHTML = html;
-
+            // Live lock-in tension pill
+            if (state.status === 'QUESTION_ACTIVE' && state.answeredStats) {
+                subStatusEl.style.display = 'block';
+                const pauseTxt = state.timerPaused ? ' • ⏸ Pausiert' : '';
+                subStatusEl.textContent = `${state.answeredStats.answeredCount} / ${state.answeredStats.totalCount} haben geantwortet${pauseTxt}`;
             } else {
-                let rInfo = `Runde ${state.currentRound}/5 | `;
-                if (state.status === 'WAITING_FOR_CATEGORY') rInfo += 'Kategorieauswahl';
-                else rInfo += `F${state.currentQuestionInRound}/3`;
-                roundInfoEl.innerText = rInfo;
+                subStatusEl.style.display = 'none';
+            }
+
+            if (state.status === 'WAITING_FOR_PLAYERS') {
+                setStatusBox('Bereit! Warte auf Spielstart...', 'var(--secondary-bg)', true);
+                contentEl.innerHTML = '';
+                timerContainer.style.display = 'none';
+                const myWins = (state.players[playerId] && state.players[playerId].wins) || 0;
+                roundInfoEl.textContent = myWins > 0 ? `Wartelobby • 🏆 ${myWins}` : 'Wartelobby';
+            } else if (state.status === 'GAME_OVER') {
+                roundInfoEl.textContent = 'Spiel beendet';
+                timerContainer.style.display = 'none';
+
+                const isTieUnresolved = (state.tiedLeaders || []).length > 1 && !state.tieConfirmed;
+                if (isTieUnresolved) {
+                    const tiedNames = state.tiedLeaders.map(id => getPlayerName(id, state)).join(' & ');
+                    setStatusBox('⚡ Gleichstand um Platz 1!', 'var(--tie)', true);
+                    contentEl.innerHTML = '';
+                    const card = document.createElement('div');
+                    card.className = 'spectator-card';
+                    const h2 = document.createElement('h2');
+                    h2.textContent = 'Spannung!';
+                    const p = document.createElement('p');
+                    p.textContent = `${tiedNames} liegen gleichauf. Gleich kommt evtl. das Stechen!`;
+                    card.appendChild(h2);
+                    card.appendChild(p);
+                    contentEl.appendChild(card);
+                    return;
+                }
+
+                setStatusBox('Turnier abgeschlossen!', 'var(--accent)', false, '#1c1604');
+
+                const count = state.numberOfPlayers || 4;
+                const sortedPlayers = [];
+                for (let i = 1; i <= count; i++) {
+                    const p = state.players[i];
+                    if (p && (p.connected || p.score > 0)) {
+                        sortedPlayers.push({ id: i, name: p.name || `Spieler ${i}`, score: p.score, wins: p.wins || 0 });
+                    }
+                }
+                sortedPlayers.sort((a, b) => b.score - a.score);
+
+                const myRank = sortedPlayers.findIndex(p => p.id === playerId) + 1;
+                const medals = ['🥇', '🥈', '🥉'];
+
+                contentEl.innerHTML = '';
+                const h2 = document.createElement('h2');
+                h2.style.textAlign = 'center';
+                h2.style.marginTop = '4px';
+                h2.textContent = 'Endplatzierung';
+                contentEl.appendChild(h2);
+
+                if (myRank > 0) {
+                    const rankMsg = document.createElement('p');
+                    rankMsg.style.textAlign = 'center';
+                    rankMsg.style.fontSize = '1.2rem';
+                    rankMsg.style.fontWeight = '700';
+                    rankMsg.style.color = 'var(--accent)';
+                    rankMsg.textContent = `${medals[myRank - 1] || ''} Du bist auf Platz #${myRank}`.trim();
+                    contentEl.appendChild(rankMsg);
+                }
+
+                sortedPlayers.forEach((p, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'leaderboard-item' + (p.id === playerId ? ' me' : '');
+                    const left = document.createElement('span');
+                    left.textContent = `${medals[idx] || '#' + (idx + 1)} ${p.name}`;
+                    const right = document.createElement('span');
+                    right.textContent = p.wins > 0 ? `${p.score} Pkt • 🏆 ${p.wins}` : `${p.score} Pkt`;
+                    row.appendChild(left);
+                    row.appendChild(right);
+                    contentEl.appendChild(row);
+                });
+            } else {
+                const isDoubleFinal = !state.isTieBreaker && settings.doubleFinalRound && state.currentRound === settings.totalRounds;
+                let rInfo = state.isTieBreaker
+                    ? '⚡ Stechen'
+                    : `Runde ${state.currentRound}/${settings.totalRounds}`;
+                if (!state.isTieBreaker) {
+                    if (state.status === 'WAITING_FOR_CATEGORY') rInfo += ' | Kategorie';
+                    else rInfo += ` | F${state.currentQuestionInRound}/${settings.questionsPerRound}`;
+                }
+                if (isDoubleFinal) rInfo += ' | 2×';
+                roundInfoEl.textContent = rInfo;
 
                 if (state.status === 'WAITING_FOR_CATEGORY') {
                     timerContainer.style.display = 'none';
                     if (state.activePlayerTurn === playerId) {
-                        statusEl.innerText = 'Du bist dran! Wähle eine Kategorie';
-                        statusEl.className = 'status-box';
-                        statusEl.style.backgroundColor = 'var(--btn-category)';
-                        // Always render from state — this is the authoritative source
+                        setStatusBox('Du bist dran! Wähle eine Kategorie', 'var(--btn-category)', false);
                         const cats = (state.currentCategories && state.currentCategories.length > 0)
                             ? state.currentCategories : lastCategories;
                         if (cats.length > 0 && !contentEl.querySelector('.cat-btn')) {
@@ -418,13 +702,28 @@
                             renderCategories([]);
                         }
                     } else {
-                        statusEl.innerText = `Warte auf Spieler ${state.activePlayerTurn}...`;
-                        statusEl.className = 'status-box pulse';
+                        setStatusBox(`Warte auf ${getPlayerName(state.activePlayerTurn, state)}...`, 'var(--secondary-bg)', true);
                         contentEl.innerHTML = '';
                     }
                 } else if (state.status === 'QUESTION_READY') {
-                    statusEl.innerText = 'Mach dich bereit!';
-                    statusEl.className = 'status-box pulse';
+                    timerContainer.style.display = 'none';
+                    if (state.isTieBreaker) {
+                        const isContender = (state.tieBreakerPlayers || []).includes(playerId);
+                        setStatusBox(
+                            isContender ? '⚡ Dein Stechen startet gleich!' : '⚡ Stechen startet gleich!',
+                            'var(--tie)',
+                            true
+                        );
+                    } else {
+                        const finalLabel = ThemeUI.isChristmas()
+                            ? '🎄 Finalrunde (2× Punkte) – Bereit!'
+                            : '🔥 Finalrunde (2× Punkte) – Bereit!';
+                        setStatusBox(
+                            isDoubleFinal ? finalLabel : 'Mach dich bereit!',
+                            isDoubleFinal ? 'var(--danger)' : 'var(--secondary-bg)',
+                            true
+                        );
+                    }
                     contentEl.innerHTML = '';
                 }
             }
@@ -436,76 +735,50 @@
         });
 
         socket.on('show_question', (q) => {
-            mySelectedAnswer = null;
-            statusEl.innerText = 'Antworte schnell!';
-            statusEl.className = 'status-box';
-            statusEl.style.backgroundColor = 'var(--timer-orange)';
-
+            currentDuration = q.duration || currentDuration || 20;
             timerContainer.style.display = 'block';
-            timerBar.style.width = '100%';
-            timerBar.style.backgroundColor = 'var(--timer-green)';
-
-            let html = `<div class="question-text-box">${q.text}</div>`;
-            html += `<div class="options-grid">`;
-            q.options.forEach((opt, index) => {
-                html += `<button class="btn answer-btn" id="btn-${index}" onclick="submitAnswer(${index})">${opt}</button>`;
-            });
-            html += `</div>`;
-            contentEl.innerHTML = html;
+            updateTimerBar(q.timeLeft !== undefined ? q.timeLeft : currentDuration, currentDuration);
+            renderQuestionUI(q);
         });
 
         window.submitAnswer = function (index) {
             if (mySelectedAnswer !== null || currentStatus !== 'QUESTION_ACTIVE') return;
             mySelectedAnswer = index;
             socket.emit('submit_answer', index);
+            if (navigator.vibrate) navigator.vibrate(25);
 
-            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
-                btn.disabled = true;
-                if (i === index) {
-                    btn.classList.add('selected');
-                    btn.style.transform = 'translateY(6px)';
-                    btn.style.boxShadow = '0 0px 0 transparent';
-                }
-            });
-            statusEl.innerText = 'Antwort eingeloggt. Warte...';
-            statusEl.style.backgroundColor = 'var(--secondary-bg)';
+            applyLockedStyling(index);
+            setStatusBox('Antwort eingeloggt. Warte...', 'var(--secondary-bg)', false);
         };
 
         socket.on('timer_update', (data) => {
             if (currentStatus === 'QUESTION_ACTIVE') {
-                const pct = (data.timeLeft / 20) * 100;
-                timerBar.style.width = `${pct}%`;
-
-                if (data.timeLeft <= 10 && data.timeLeft > 5) {
-                    timerBar.style.backgroundColor = 'var(--timer-orange)';
-                } else if (data.timeLeft <= 5) {
-                    timerBar.style.backgroundColor = 'var(--timer-red)';
-                }
+                updateTimerBar(data.timeLeft, data.duration || currentDuration);
             }
         });
 
         socket.on('question_ended', (data) => {
-            statusEl.innerText = 'Runde beendet!';
-            statusEl.className = 'status-box';
+            timerContainer.style.display = 'none';
+            subStatusEl.style.display = 'none';
 
-            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
-                btn.disabled = true;
+            if (data.options && document.querySelectorAll('.answer-btn').length === 0 && !data.isTieBreaker) {
+                renderQuestionUI({ text: data.questionText || '', options: data.options, isTieBreaker: data.isTieBreaker, tieBreakerPlayers: data.tieBreakerPlayers });
+            }
 
-                if (i === data.correctIndex) {
-                    btn.classList.add('correct');
-                } else if (i === mySelectedAnswer) {
-                    btn.classList.add('incorrect');
-                } else {
-                    btn.classList.add('fade');
-                }
-            });
+            applyRevealStyles(data);
 
-            setTimeout(() => {
-                if (currentStatus === 'SHOWING_RESULTS') {
-                    statusEl.innerText = 'Schau auf den Admin-Bildschirm';
-                    statusEl.className = 'status-box pulse';
-                }
-            }, 2500);
+            const myResult = data.playerResults && data.playerResults[playerId];
+            if (data.isTieBreaker && Array.isArray(data.tieBreakerPlayers) && !data.tieBreakerPlayers.includes(playerId)) {
+                setStatusBox(`Richtig: ${data.correctText || ''}`, 'var(--secondary-bg)', false);
+            } else if (myResult && myResult.wasCorrect) {
+                if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+                setStatusBox(`Richtig! +${myResult.pointsEarned} Pkt 🎉`, 'var(--btn-correct)', false);
+            } else if (mySelectedAnswer !== null) {
+                if (navigator.vibrate) navigator.vibrate(120);
+                setStatusBox('Leider falsch!', 'var(--btn-incorrect)', false);
+            } else {
+                setStatusBox('Zeit abgelaufen!', 'var(--timer-orange)', false);
+            }
         });
     </script>
 </body>
