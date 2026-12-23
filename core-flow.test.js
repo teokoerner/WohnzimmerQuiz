@@ -413,4 +413,39 @@ describe('WohnzimmerDuell Core Flow & Edge Cases', () => {
         reconnectedP1.disconnect();
         reconnectedP2.disconnect();
     });
+
+    test('loadCSV parses real questions.csv with quotes, UTF-8 BOM, and internal commas intact', async () => {
+        db.db.prepare('DELETE FROM asked_questions').run();
+        db.db.prepare('DELETE FROM questions').run();
+
+        await new Promise(resolve => db.loadCSV(resolve));
+
+        const total = db.db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
+        expect(total).toBe(1496);
+
+        // Header row must not be inserted
+        const headerLeak = db.db.prepare(
+            "SELECT COUNT(*) as c FROM questions WHERE category LIKE '%Kategorie%'"
+        ).get().c;
+        expect(headerLeak).toBe(0);
+
+        // No stray surrounding quotes on category/question/options
+        const quoted = db.db.prepare(
+            `SELECT COUNT(*) as c FROM questions WHERE category LIKE '"%' OR question LIKE '"%' OR option0 LIKE '"%'`
+        ).get().c;
+        expect(quoted).toBe(0);
+
+        // Internal commas inside quoted question and answer text are preserved
+        const commaQ = db.db.prepare(
+            "SELECT question, option0 FROM questions WHERE question LIKE '%1,65 Milliarden%'"
+        ).get();
+        expect(commaQ).toBeDefined();
+        expect(commaQ.option0).toBe('Google');
+
+        const commaA = db.db.prepare(
+            "SELECT option0 FROM questions WHERE question LIKE '%Vagusnerv%'"
+        ).get();
+        expect(commaA).toBeDefined();
+        expect(commaA.option0).toBe('Der längste Hirnnerv zu Herz, Lunge und Darm');
+    });
 });

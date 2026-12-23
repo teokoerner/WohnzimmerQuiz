@@ -108,12 +108,28 @@ function loadCSV(callback) {
     `);
 
     const rows = [];
+    const { Transform } = require('stream');
+    let isFirstChunk = true;
+    const stripBom = new Transform({
+        transform(chunk, encoding, cb) {
+            if (isFirstChunk) {
+                isFirstChunk = false;
+                if (chunk.length >= 3 && chunk[0] === 0xEF && chunk[1] === 0xBB && chunk[2] === 0xBF) {
+                    chunk = chunk.subarray(3);
+                }
+            }
+            cb(null, chunk);
+        }
+    });
+
     fs.createReadStream(path.join(__dirname, 'questions.csv'))
-        .pipe(csv({ headers: false, quote: '\x00' }))
+        .pipe(stripBom)
+        .pipe(csv({ headers: false }))
         .on('data', (data) => {
             const vals = Object.values(data);
             // Skip header row ("Kategorie") and empty rows
-            if (!vals[0] || vals[0].trim().toLowerCase() === 'kategorie' || vals[0].trim().toLowerCase() === 'category') return;
+            const firstLower = (vals[0] || '').trim().toLowerCase();
+            if (!firstLower || firstLower === 'kategorie' || firstLower === 'category') return;
 
             let category, qText, right, w1, w2, w3;
 
